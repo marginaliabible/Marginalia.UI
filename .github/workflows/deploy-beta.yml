@@ -28,6 +28,8 @@ jobs:
 
     steps:
       - name: Debounce (wait for quieter main)
+        # The job default working directory is the UI checkout, which does not exist until checkout.
+        working-directory: ${{ github.workspace }}
         run: sleep 300
 
       - name: Checkout Marginalia.UI
