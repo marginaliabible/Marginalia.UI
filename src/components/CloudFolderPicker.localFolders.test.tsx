@@ -246,6 +246,7 @@ describe('CloudFolderPicker Local Folders right pane', () => {
 
   it('includes Local Folders selection bytes and machine name in the usage snapshot', async () => {
     const onUsageSnapshotChange = jest.fn();
+    const onTargetsChange = jest.fn();
     const listChildren = jest.fn(async () => []);
     const getFolderSize = jest.fn(async (machineId: string, path: string) => {
       expect(machineId).toBe('m1');
@@ -277,7 +278,7 @@ describe('CloudFolderPicker Local Folders right pane', () => {
       onExpandMachine: jest.fn(),
       onExpandPath: jest.fn(),
       onTogglePath: jest.fn(),
-      onTargetsChange: jest.fn(),
+      onTargetsChange,
       listChildren,
       getFolderSize,
       onEditMachine: jest.fn(),
@@ -308,6 +309,97 @@ describe('CloudFolderPicker Local Folders right pane', () => {
     });
     expect(getFolderSize).toHaveBeenCalledTimes(1);
     expect(listChildren).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onTargetsChange).toHaveBeenCalledWith('m1', expect.arrayContaining([
+        expect.objectContaining({
+          id: 'C:/Docs',
+          sizeBytes: 1500,
+          sizeKnown: true,
+        }),
+      ]));
+    });
+  });
+
+  it('paints Local Folders usage from cached sizes then refreshes once from Watchman', async () => {
+    const onUsageSnapshotChange = jest.fn();
+    const onTargetsChange = jest.fn();
+    let resolveFolderSize: (value: { sizeBytes: number; children: Array<{ path: string; sizeBytes: number }> }) => void = () => {};
+    const getFolderSize = jest.fn(() => new Promise<{ sizeBytes: number; children: Array<{ path: string; sizeBytes: number }> }>((resolve) => {
+      resolveFolderSize = resolve;
+    }));
+
+    const localFolders: LocalFoldersBinding = {
+      machines: [{
+        machineId: 'm1',
+        name: 'Desk',
+        online: true,
+        expanded: false,
+        entriesByPath: {},
+        expandedPaths: [],
+        loadingPaths: [],
+        selectedTargets: [{
+          id: 'C:/Docs',
+          kind: 'folder',
+          path: 'C:/Docs',
+          name: 'Docs',
+          machineId: 'm1',
+          sizeBytes: 1200,
+          sizeKnown: true,
+        }],
+      }],
+      onConnect: jest.fn(),
+      onExpandMachine: jest.fn(),
+      onExpandPath: jest.fn(),
+      onTogglePath: jest.fn(),
+      onTargetsChange,
+      listChildren: jest.fn(async () => []),
+      getFolderSize,
+      onEditMachine: jest.fn(),
+    };
+
+    render(
+      <CloudFolderPicker
+        sessions={{ google: null, microsoft: null }}
+        initialSelections={{ google: [], microsoft: [] }}
+        providerSyncFilesEnabled={{ google: false, microsoft: false }}
+        linkedProviders={{ google: false, microsoft: false }}
+        focusRequest={null}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        onUsageSnapshotChange={onUsageSnapshotChange}
+        cloudSync={cloudSync}
+        localFolders={localFolders}
+      />
+    );
+
+    await waitFor(() => {
+      const snapshots = onUsageSnapshotChange.mock.calls.map((call) => call[0]);
+      expect(snapshots.some((snapshot) => (
+        snapshot.selectedBytes === 1200
+        && snapshot.sizesReady
+      ))).toBe(true);
+    });
+    expect(getFolderSize).toHaveBeenCalledTimes(1);
+
+    resolveFolderSize({
+      sizeBytes: 1800,
+      children: [{ path: 'C:/Docs/Notes', sizeBytes: 600 }],
+    });
+
+    await waitFor(() => {
+      const snapshots = onUsageSnapshotChange.mock.calls.map((call) => call[0]);
+      expect(snapshots.some((snapshot) => snapshot.selectedBytes === 1800)).toBe(true);
+    });
+    await waitFor(() => {
+      expect(onTargetsChange).toHaveBeenCalledWith('m1', expect.arrayContaining([
+        expect.objectContaining({
+          id: 'C:/Docs',
+          sizeBytes: 1800,
+          sizeKnown: true,
+        }),
+      ]));
+    });
+    expect(getFolderSize).toHaveBeenCalledTimes(1);
   });
 
   it('hides Local Folders Connect when showConnect is false', async () => {

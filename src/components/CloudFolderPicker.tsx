@@ -897,8 +897,11 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
   } | null>(null);
   const layoutRef = useRef<HTMLDivElement | null>(null);
   const nodesRef = useRef<Record<string, FolderTreeNode>>({});
+  const selectedRef = useRef<Record<string, SelectedFolder>>({});
   const inFlightLoadsRef = useRef<Record<string, Promise<FolderTreeNode[]>>>({});
   const inFlightFolderSizeReadsRef = useRef<Partial<Record<string, Promise<void>>>>({});
+  /** Local roots whose Watchman size was verified this session (cached sizes still refresh once). */
+  const localSizeVerifiedRef = useRef<Set<string>>(new Set());
   /** Child folder sizes from a parent getFolderSize walk, applied when those nodes are created. */
   const pendingLocalFolderSizesRef = useRef<Record<string, number>>({});
   const subfolderCheckQueueRef = useRef<SubfolderCheckRequest[]>([]);
@@ -952,6 +955,10 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
   useEffect(() => {
     nodesRef.current = nodes;
   }, [nodes]);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     initialSelectionsRef.current = initialSelections;
@@ -2429,8 +2436,11 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         && isSelectedRoot
         && Boolean(reconnectPending?.[node.provider]);
       const hasInventory = Object.prototype.hasOwnProperty.call(folderContentsByRoot, nodeKey);
+      // Local Folders may paint from a localStorage size cache, then refresh once from Watchman.
       if (node.sizeKnown && !(needsInventory && !hasInventory)) {
-        continue;
+        if (!isLocal || localSizeVerifiedRef.current.has(nodeKey)) {
+          continue;
+        }
       }
 
       if (inFlightFolderSizeReadsRef.current[nodeKey]) {
@@ -2501,8 +2511,13 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
               }
               return next;
             });
+            localSizeVerifiedRef.current.add(nodeKey);
+            // Push fresh sizes onto Sanctum staged/applied targets for localStorage caching.
+            if (selectedRootKeysRef.current.has(nodeKey)) {
+              flushLocalTargetsForMachine(machineId, selectedRef.current);
+            }
           } catch {
-            // Keep unknown size blank if Watchman is offline or listing fails.
+            // Keep cached / unknown size if Watchman is offline or listing fails.
           } finally {
             delete inFlightFolderSizeReadsRef.current[nodeKey];
           }
@@ -2553,6 +2568,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     }
   }, [
     cloudSync,
+    flushLocalTargetsForMachine,
     folderContentsByRoot,
     localFolders,
     localMachineOnline,
