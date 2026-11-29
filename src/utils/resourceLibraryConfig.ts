@@ -76,8 +76,9 @@ export function readResourceDocumentChapters(value: unknown): ResourceDocumentCh
     if (!isPlainObject(entry)) {
       continue;
     }
-    const title = readString(entry.title);
-    const page = typeof entry.page === 'number' ? entry.page : Number(entry.page);
+    const title = readString(entry['title']);
+    const pageValue = entry['page'];
+    const page = typeof pageValue === 'number' ? pageValue : Number(pageValue);
     if (!title || !Number.isFinite(page) || page < 1) {
       continue;
     }

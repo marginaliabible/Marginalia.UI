@@ -61,7 +61,7 @@ describe('SettingsModal', () => {
     expect(versionLink.getAttribute('href')).toBe(
       'https://github.com/marginaliabible/Marginalia.UI/releases/tag/v2026.11.00'
     );
-    fireEvent.click(screen.getByLabelText('Copy commit SHA', { hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy commit SHA', hidden: true }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('a1b2c3d4e5f67890'));
   });
 
@@ -75,13 +75,13 @@ describe('SettingsModal', () => {
     expect(versionLink.getAttribute('href')).toBe(
       'https://github.com/marginaliabible/Marginalia.UI/releases/tag/v2026.11.00'
     );
-    expect(screen.queryByLabelText('Copy commit SHA', { hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy commit SHA', hidden: true })).toBeNull();
   });
 
   it('starts the settings tour from the header help button', () => {
     renderModal();
 
-    fireEvent.click(screen.getByLabelText('Show me how: Settings', { hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show me how: Settings', hidden: true }));
     expect(startTour).toHaveBeenCalledWith('open-settings');
   });
 });
