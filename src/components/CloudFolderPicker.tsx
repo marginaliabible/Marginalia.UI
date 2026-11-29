@@ -514,7 +514,7 @@ function resolveNodeSyncStatus(
   const idsNearestFirst: string[] = [];
   let cursor: string | null = nodeKey;
   while (cursor && cursor !== rootSelectionKey) {
-    const node = nodes[cursor];
+    const node: FolderTreeNode | undefined = nodes[cursor];
     if (!node) {
       break;
     }
