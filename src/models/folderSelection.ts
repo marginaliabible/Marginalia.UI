@@ -15,7 +15,7 @@ export interface FolderSelectionTarget {
   driveId?: string;
   // Cloud item IDs (folders or files, any depth) explicitly excluded from sync within this selection.
   excludedItemIds?: string[];
-  // Nested files the user opted into after a folder-inherited skip (e.g. over 500 pages).
+  // Nested items re-included after an ancestor exclude/skip (nearest-wins vs excludedItemIds).
   includedItemIds?: string[];
   // Tags assigned to this root selection item itself.
   tags?: string[];

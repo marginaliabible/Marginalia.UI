@@ -411,6 +411,11 @@
   font-size: 0.78rem;
 }
 
+// Sync status comes from a parent include/exclude, not an explicit override on this row.
+.btn.cloud-folder-sync-inherited {
+  opacity: 0.75;
+}
+
 // Looks disabled but stays clickable, so a click can explain why in a toast.
 .btn.cloud-folder-selected-rejected {
   font-size: 0.78rem;

@@ -465,29 +465,68 @@ function isNodeVisibleInTree(nodeKey: string, nodes: Record<string, FolderTreeNo
   return cursor?.id === 'root';
 }
 
-// Walks from a descendant node up to (but not including) its selected root, checking whether
-// any ancestor along the way was explicitly excluded from sync.
-function hasExcludedAncestor(
+/** Effective sync coverage for a row under a selected root. Matches Watchman PathRules nearest-wins. */
+type SyncCoverage = 'synced' | 'excluded';
+
+interface ResolvedSyncStatus {
+  coverage: SyncCoverage;
+  /** True when this item itself is in excludedItemIds / includedItemIds. */
+  explicit: boolean;
+}
+
+/**
+ * Nearest explicit include/exclude wins (include wins on same-id ties).
+ * `idsNearestFirst` should start with the item itself, then parent, … toward the selected root
+ * (root id omitted — a selected root is always synced).
+ */
+function resolveSyncStatusFromIds(
+  idsNearestFirst: readonly string[],
+  excludedItemIds: ReadonlySet<string>,
+  includedItemIds: ReadonlySet<string>
+): ResolvedSyncStatus {
+  for (let i = 0; i < idsNearestFirst.length; i += 1) {
+    const id = idsNearestFirst[i];
+    const isIncluded = includedItemIds.has(id);
+    const isExcluded = excludedItemIds.has(id);
+    if (!isIncluded && !isExcluded) {
+      continue;
+    }
+    // Same-id tie: include wins, matching PathRules depth equality (excludedDepth > includedDepth).
+    if (isIncluded) {
+      return { coverage: 'synced', explicit: i === 0 };
+    }
+    return { coverage: 'excluded', explicit: i === 0 };
+  }
+  return { coverage: 'synced', explicit: false };
+}
+
+/** Tree walk: self, then ancestors up to (but not including) the selected root. */
+function resolveNodeSyncStatus(
   nodeKey: string,
   rootSelectionKey: string,
   rootSelection: SelectedFolder,
   nodes: Record<string, FolderTreeNode>
-): boolean {
-  let cursor = nodes[nodeKey]?.parentKey ?? null;
-  while (cursor && cursor !== rootSelectionKey) {
-    const ancestor = nodes[cursor];
-    if (!ancestor) {
-      return false;
-    }
-
-    if (rootSelection.excludedItemIds.has(ancestor.id)) {
-      return true;
-    }
-
-    cursor = ancestor.parentKey;
+): ResolvedSyncStatus {
+  if (nodeKey === rootSelectionKey) {
+    return { coverage: 'synced', explicit: false };
   }
 
-  return false;
+  const idsNearestFirst: string[] = [];
+  let cursor: string | null = nodeKey;
+  while (cursor && cursor !== rootSelectionKey) {
+    const node = nodes[cursor];
+    if (!node) {
+      break;
+    }
+    idsNearestFirst.push(node.id);
+    cursor = node.parentKey;
+  }
+
+  return resolveSyncStatusFromIds(
+    idsNearestFirst,
+    rootSelection.excludedItemIds,
+    rootSelection.includedItemIds
+  );
 }
 
 // Computes the tags visible on a row: the root selection's own tags plus every ancestor's own
@@ -550,7 +589,7 @@ function isNodeTaggable(
     return true;
   }
 
-  if (rootSelection.excludedItemIds.has(node.id) || hasExcludedAncestor(nodeKey, rootSelectionKey, rootSelection, nodes)) {
+  if (resolveNodeSyncStatus(nodeKey, rootSelectionKey, rootSelection, nodes).coverage === 'excluded') {
     return false;
   }
 
@@ -663,14 +702,26 @@ function collectFileDocsUnderSelection(
       return;
     }
     if (nodeKey !== root.key) {
-      if (root.excludedItemIds.has(node.id) || hasExcludedAncestor(nodeKey, root.key, root, nodes)) {
+      const sync = resolveNodeSyncStatus(nodeKey, root.key, root, nodes);
+      if (node.kind === 'file') {
+        if (sync.coverage === 'excluded') {
+          return;
+        }
+        if (!root.includedItemIds.has(node.id) && skippedIds?.has(node.id)) {
+          return;
+        }
+        if (isSupportedMarkupFileName(node.name)) {
+          docs.push({
+            documentId: node.id,
+            hash: '',
+            sizeBytes: node.sizeKnown ? node.sizeBytes : undefined,
+            provider: root.provider,
+          });
+        }
         return;
       }
-      if (!root.includedItemIds.has(node.id) && skippedIds?.has(node.id)) {
-        return;
-      }
-    }
-    if (node.kind === 'file' && isSupportedMarkupFileName(node.name)) {
+      // Excluded folders can still contain a nearer included descendant — keep walking.
+    } else if (node.kind === 'file' && isSupportedMarkupFileName(node.name)) {
       docs.push({
         documentId: node.id,
         hash: '',
@@ -711,7 +762,10 @@ function isFileExcludedFromSelection(
   includedItemIds: ReadonlySet<string> = new Set(),
   skippedIds?: ReadonlySet<string>
 ): boolean {
-  if (excludedItemIds.has(file.id) || file.ancestorIds.some((ancestorId) => excludedItemIds.has(ancestorId))) {
+  // ancestorIds is root-first; reverse so nearest ancestor is considered first (with self).
+  const idsNearestFirst = [file.id, ...file.ancestorIds.slice().reverse()];
+  const sync = resolveSyncStatusFromIds(idsNearestFirst, excludedItemIds, includedItemIds);
+  if (sync.coverage === 'excluded') {
     return true;
   }
   if (includedItemIds.has(file.id)) {
@@ -769,6 +823,38 @@ function computeUsageSnapshot(
       const excludedNode = nodes[excludedKey];
       if (excludedNode?.sizeKnown) {
         rootBytes = Math.max(0, rootBytes - excludedNode.sizeBytes);
+      }
+    }
+    // Included overrides under an excluded ancestor were subtracted with that ancestor — add them back.
+    for (const includedId of row.includedItemIds) {
+      const includedKey = row.machineId
+        ? makeLocalNodeKey(row.machineId, includedId)
+        : makeNodeKey(row.provider, includedId);
+      const includedNode = nodes[includedKey];
+      if (!includedNode?.sizeKnown) {
+        continue;
+      }
+      const sync = resolveNodeSyncStatus(includedKey, row.key, row, nodes);
+      if (sync.coverage === 'synced' && sync.explicit) {
+        let parentKey = includedNode.parentKey;
+        let underExcluded = false;
+        while (parentKey && parentKey !== row.key) {
+          const parent = nodes[parentKey];
+          if (!parent) {
+            break;
+          }
+          if (row.includedItemIds.has(parent.id)) {
+            break;
+          }
+          if (row.excludedItemIds.has(parent.id)) {
+            underExcluded = true;
+            break;
+          }
+          parentKey = parent.parentKey;
+        }
+        if (underExcluded) {
+          rootBytes += includedNode.sizeBytes;
+        }
       }
     }
     if (skippedIds) {
@@ -2873,31 +2959,43 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                 const groupKey = visibleRow.isRootSelection ? RIGHT_PANEL_TOP_LEVEL_GROUP : node.parentKey || RIGHT_PANEL_TOP_LEVEL_GROUP;
                 const isExpanded = rightExpandedKeyByParent[groupKey] === visibleRow.key;
                 const fileIcon = isFolder ? null : getMarkupFileIcon(node.name);
-                const isExcluded = !visibleRow.isRootSelection && rootSelection.excludedItemIds.has(node.id);
-                const isCoveredByExcludedAncestor = !visibleRow.isRootSelection
-                  && hasExcludedAncestor(visibleRow.key, visibleRow.rootSelectionKey, rootSelection, nodes);
+                const syncStatus = visibleRow.isRootSelection
+                  ? { coverage: 'synced' as const, explicit: false }
+                  : resolveNodeSyncStatus(
+                    visibleRow.key,
+                    visibleRow.rootSelectionKey,
+                    rootSelection,
+                    nodes
+                  );
+                const isExcluded = syncStatus.explicit && syncStatus.coverage === 'excluded';
+                const isExplicitlyIncluded = syncStatus.explicit && syncStatus.coverage === 'synced';
+                // Nearest include/exclude ancestor wins (not "any excluded ancestor").
+                const inheritsExclusion = !syncStatus.explicit && syncStatus.coverage === 'excluded';
                 const canToggleSync = isFolder || Boolean(fileIcon?.supported);
                 const statusKey = outcomeProviderKey(rootSelection.machineId
                   ? { provider: node.provider, machineId: rootSelection.machineId }
                   : node);
                 const isSkipped = !isFolder
                   && !visibleRow.isRootSelection
-                  && !isExcluded
-                  && !isCoveredByExcludedAncestor
-                  && !rootSelection.includedItemIds.has(node.id)
+                  && syncStatus.coverage === 'synced'
+                  && !isExplicitlyIncluded
                   && Boolean(skippedDocumentIds?.[statusKey]?.has(node.id));
-                const looksUnselected = isExcluded || isSkipped;
+                const looksUnselected = isExcluded || isSkipped || inheritsExclusion;
+                // Opacity cue: inherited sync/unsync from a parent, not an explicit include/exclude on this row.
+                const isSyncStatusInherited = !visibleRow.isRootSelection
+                  && !syncStatus.explicit
+                  && !isSkipped;
                 const isRejected = !isFolder
                   && !visibleRow.isRootSelection
                   && !isExcluded
                   && !isSkipped
-                  && !isCoveredByExcludedAncestor
+                  && !inheritsExclusion
                   && Boolean(rejectedDocumentIds?.[statusKey]?.has(node.id));
                 const failedError = !isFolder
                   && !visibleRow.isRootSelection
                   && !isExcluded
                   && !isSkipped
-                  && !isCoveredByExcludedAncestor
+                  && !inheritsExclusion
                   && !isRejected
                   ? failedDocuments?.[statusKey]?.get(node.id)
                   : undefined;
@@ -2916,7 +3014,21 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                 const canActivateName = visibleRow.isRootSelection && showChevron;
                 const isTaggable = visibleRow.isRootSelection
                   ? providerAvailable
-                  : !looksUnselected && !isCoveredByExcludedAncestor && !isRejected && !isFailed && canToggleSync && providerAvailable;
+                  : !looksUnselected && !isRejected && !isFailed && canToggleSync && providerAvailable;
+                const syncToggleTitle = looksUnselected
+                  ? (inheritsExclusion
+                    ? 'Sync disabled by parent. Click to sync this item.'
+                    : 'Sync disabled. Click to resume syncing')
+                  : (isSyncStatusInherited
+                    ? 'Sync enabled via parent. Click to exclude from syncing.'
+                    : 'Sync enabled. Click to exclude from syncing.');
+                const syncToggleAriaLabel = looksUnselected
+                  ? (inheritsExclusion
+                    ? `Sync disabled by parent. Resume syncing ${node.path}`
+                    : `Resume syncing ${node.path}`)
+                  : (isSyncStatusInherited
+                    ? `Sync enabled via parent. Exclude ${node.path} from sync`
+                    : `Exclude ${node.path} from sync`);
                 const itemTagId = visibleRow.isRootSelection ? null : node.id;
                 const { effectiveTags: effectiveItemTags, ownTags: ownItemTags } = computeEffectiveTags(
                   visibleRow.key,
@@ -3121,13 +3233,9 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                         ) : canToggleSync && providerAvailable ? (
                           <button
                             type="button"
-                            className={`btn btn-link btn-sm p-0 ${looksUnselected ? 'cloud-folder-selected-restore text-warning' : 'cloud-folder-selected-remove text-info'}`}
-                            style={isCoveredByExcludedAncestor ? { visibility: 'hidden' } : undefined}
-                            title={looksUnselected ? 'Sync disabled. Click to resume syncing' : 'Sync enabled. Click to exclude from syncing.'}
-                            aria-label={looksUnselected ? `Resume syncing ${node.path}` : `Exclude ${node.path} from sync`}
-                            aria-hidden={isCoveredByExcludedAncestor}
-                            disabled={isCoveredByExcludedAncestor}
-                            tabIndex={isCoveredByExcludedAncestor ? -1 : undefined}
+                            className={`btn btn-link btn-sm p-0 ${looksUnselected ? 'cloud-folder-selected-restore text-warning' : 'cloud-folder-selected-remove text-info'}${isSyncStatusInherited ? ' cloud-folder-sync-inherited' : ''}`}
+                            title={syncToggleTitle}
+                            aria-label={syncToggleAriaLabel}
                             onClick={(event) => {
                               event.stopPropagation();
                               toggleExcluded(visibleRow.rootSelectionKey, node.id, looksUnselected);
