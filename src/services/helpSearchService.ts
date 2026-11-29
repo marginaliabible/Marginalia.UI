@@ -1,4 +1,4 @@
-import MiniSearch from 'minisearch';
+import MiniSearch, { type SearchResult } from 'minisearch';
 import type { HelpSearchDocument, HelpSearchIndex } from '../models/help';
 import { parseSearchQuery, textContainsAllPhrases, type ParsedSearchQuery } from './searchQueryParser';
 
@@ -127,7 +127,7 @@ class HelpSearchService {
     }
 
     const hasPhrases = parsed.phrases.length > 0;
-    let results;
+    let results: SearchResult[];
     try {
       results = this.index.search(parsed.indexQuery, {
         // Phrase queries need exact consecutive text; skip fuzzy/prefix expansion.

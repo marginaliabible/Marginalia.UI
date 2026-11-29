@@ -14,9 +14,9 @@ describe('extractPageSizeRules', () => {
 
     const result = extractPageSizeRules(css);
 
-    expect(result.heights.h18).toBeCloseTo(16.02016);
-    expect(result.heights.h85).toBe(792);
-    expect(result.widths.w2).toBe(612);
+    expect(result.heights['h18']).toBeCloseTo(16.02016);
+    expect(result.heights['h85']).toBe(792);
+    expect(result.widths['w2']).toBe(612);
     expect(result.cssText).toContain('.h85{height:792px;}');
     expect(result.cssText).toContain('.w2{width:612px;}');
     expect(result.cssText).not.toContain('.h18{');
@@ -36,10 +36,10 @@ describe('extractPageSizeRules', () => {
 
     const result = extractPageSizeRules(css);
 
-    expect(result.heights.h48b).toBe(749);
-    expect(result.heights.h48c).toBe(749.5);
-    expect(result.heights.ha5f).toBe(775);
-    expect(result.widths.wc).toBe(528);
+    expect(result.heights['h48b']).toBe(749);
+    expect(result.heights['h48c']).toBe(749.5);
+    expect(result.heights['ha5f']).toBe(775);
+    expect(result.widths['wc']).toBe(528);
     expect(result.cssText).toContain('.h48b{height:749px;}');
     expect(result.cssText).toContain('.wc{width:528px;}');
     expect(result.cssText).not.toContain('.h100a{');

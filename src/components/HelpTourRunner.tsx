@@ -263,6 +263,8 @@ const HelpTourRunner: React.FC<HelpTourRunnerProps> = ({ onOpenSettings, goToRef
         content: renderTourContent(step.content, { onArticleLinkClick: endTourForArticleLink }),
         placement: (step.placement ?? 'auto') as Placement,
         skipBeacon: true,
+        // isFixed is a step option. Joyride skips document scrolling; we scroll the target ourselves.
+        isFixed: true,
         buttons: isBlockerStep
           ? BLOCKER_TOUR_BUTTONS
           : waitingOnVisibility
@@ -636,9 +638,6 @@ const HelpTourRunner: React.FC<HelpTourRunnerProps> = ({ onOpenSettings, goToRef
             // Joyride's 'close' advances; we end the tour in onEvent instead of going next.
             overlayClickAction: run ? 'close' : false,
             dismissKeyAction: run ? 'close' : false,
-            // Keep tooltip + spotlight in viewport space so nested panel scroll tracks tightly.
-            isFixed: true,
-            floatingOptions: { strategy: 'fixed' },
             ...(run
               ? {}
               : {

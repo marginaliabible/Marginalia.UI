@@ -1,7 +1,7 @@
 import type { IDBPDatabase } from 'idb';
 import type { BibleTranslationMeta } from '../models/bible';
 import { ResourceLibraryService, buildResourceDocumentLinkKey } from './resourceLibraryService';
-import { resourcesUrlKey } from '../utils/sourceSubscriptions';
+import { BUILT_IN_LIBRARY_KEY, resourceDocumentKey, resourcesUrlKey } from '../utils/sourceSubscriptions';
 
 const mockPayloads = new Map<string, unknown>();
 
@@ -84,8 +84,11 @@ describe('ResourceLibraryService.findDocumentByLink', () => {
       title: 'Synced Commentary',
       hash: 'abcdef0123',
       cloudProvider: 'google',
+      localFoldersMachineId: null,
       viewer: 'markup',
       url: 'https://storage.example.com/documents/ab/cd/abcdef0123/pages/',
+      libraryKey: BUILT_IN_LIBRARY_KEY,
+      resourceKey: resourceDocumentKey(CLOUD_RESOURCES, 'drive-file-1'),
     });
   });
 
@@ -101,8 +104,11 @@ describe('ResourceLibraryService.findDocumentByLink', () => {
       documentId: 'romans-notes',
       title: 'Romans Notes',
       cloudProvider: null,
+      localFoldersMachineId: null,
       viewer: 'pdf',
       url: 'https://publisher.example.com/library/pdfs/romans-notes.pdf#page=12',
+      libraryKey: BUILT_IN_LIBRARY_KEY,
+      resourceKey: resourceDocumentKey(PUBLISHER_RESOURCES, 'romans-notes'),
     });
   });
 

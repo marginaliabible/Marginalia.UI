@@ -726,7 +726,7 @@ function computeUsageSnapshot(
   appliedPayload: Record<FederatedProvider, FolderSelectionTarget[]>,
   folderContentsByRoot: Record<string, SupportedFolderFile[]>,
   reconnectPending?: Partial<Record<FederatedProvider, boolean>>,
-  skippedDocumentIds?: Partial<Record<FederatedProvider, ReadonlySet<string>>>,
+  skippedDocumentIds?: Partial<Record<string, ReadonlySet<string>>>,
   localMachineNameById?: ReadonlyMap<string, string>
 ): CloudFolderPickerUsageSnapshot {
   let selectedBytes = 0;
