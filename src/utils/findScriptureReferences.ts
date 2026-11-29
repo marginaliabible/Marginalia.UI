@@ -1,14 +1,17 @@
 import type { BibleBook } from '../models/bible';
 import { BOOK_ALIAS_MATCHERS, getCanonicalBookName } from './book-aliases';
 import type { DocumentScriptureReference } from './pageVerseReferences';
-import { expandVerseSpec } from './verseSpec';
+import { coerceVerseSpec, expandVerseSpec } from './verseSpec';
 import { normalizeVerseNumbers } from './selectedVerseContext';
 import { readRomanNumeral } from './romanNumerals';
 
-const chapterVersePattern = /^(\d{1,3}):(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)/;
+// After the first verse: hyphen/comma continuations (incl. en/em dash), or one lost-dash space pair — not both.
+const verseContinuation = '(?:(?:\\s*[-–—,]\\s*\\d{1,3})+|\\s+\\d{1,3})?';
+const chapterVersePattern = new RegExp(`^(\\d{1,3}):(\\d{1,3}${verseContinuation})`);
 // Older citations: `Rev. xviii. 21, 22, 23` — chapter as a roman numeral, period or space (never `:`) before the verse.
-const romanChapterPattern =
-  /^([ivxlcIVXLC]{1,8})(?:([ \t]*\.\s*|[ \t]+)([0-9Iil|]{1,3}(?:\s*[-–,]\s*\d{1,3})*)(?![A-Za-z0-9])|(?![A-Za-z0-9]|[ \t]*[:;][ \t]*[0-9Iil|]))/;
+const romanChapterPattern = new RegExp(
+  `^([ivxlcIVXLC]{1,8})(?:([ \\t]*\\.\\s*|[ \\t]+)([0-9Iil|]{1,3}${verseContinuation})(?![A-Za-z0-9])|(?![A-Za-z0-9]|[ \\t]*[:;][ \\t]*[0-9Iil|]))`
+);
 // A look-alike verse must not be the pronoun `I` (`Rom. iii. I think`) or start `i.e.`.
 const glyphVerseFollowedByWord = /^(?:[ \t]*['\u2019]|[ \t]+[A-Za-z]|\.[A-Za-z])/;
 const bookNumberPrefix = /^(?:[123](?:st|nd|rd)?\s*|i{1,3}\s+|(?:first|second|third)\s+)/i;
@@ -106,7 +109,9 @@ function tryArabicCitation(
   }
 
   const chapter = Number.parseInt(chapterMatch[1] ?? '', 10);
-  const verses = expandVerseSpec(chapterMatch[2] ?? '');
+  const verseList = chapterMatch[2] ?? '';
+  const coerced = coerceVerseSpec(verseList);
+  const verses = expandVerseSpec(coerced.verseSpec);
   if (!Number.isInteger(chapter) || chapter <= 0 || verses.length === 0) {
     return null;
   }
@@ -116,7 +121,10 @@ function tryArabicCitation(
     return null;
   }
 
-  return { chapter, verses: validVerses, consumed: leadingWs + chapterMatch[0].length };
+  const matched = coerced.dropTrailingSpaceVerse
+    ? chapterMatch[0].replace(/\s+\d{1,3}\s*$/u, '')
+    : chapterMatch[0];
+  return { chapter, verses: validVerses, consumed: leadingWs + matched.length };
 }
 
 function tryRomanCitation(

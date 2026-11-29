@@ -4,8 +4,40 @@ import {
   findMatchRange,
   findNeedleInHaystack,
   getMatchClientRects,
+  normalizeDocumentMatchText,
   placeOverlayOnPage,
 } from './documentTextMatch';
+
+describe('normalizeDocumentMatchText', () => {
+  it('folds Private Use Area spacing glyphs as whitespace', () => {
+    // Way Mag pdf2htmlEX text layer: U+E603 instead of spaces between book/chapter.
+    expect(normalizeDocumentMatchText('Romans\uE60312:1')).toBe('romans 12:1');
+  });
+
+  it('folds hyphen-like PUA glyphs as whitespace', () => {
+    expect(normalizeDocumentMatchText('Romans\uE6038:37\uEA8C\uE60339')).toBe('romans 8:37 39');
+  });
+});
+
+describe('findNeedleInHaystack with PUA text layer', () => {
+  it('matches verse raw when haystack uses PUA spaces', () => {
+    const line = document.createElement('div');
+    line.textContent = 'Romans\uE60312:1';
+    const { haystack, ranges } = buildTextLayerHaystack([line]);
+    const hit = findNeedleInHaystack(haystack, ranges, 'Romans 12:1');
+    expect(hit).not.toBeNull();
+    expect(haystack.slice(hit!.start, hit!.end)).toBe('romans 12:1');
+  });
+
+  it('still matches a verse prefix when PUA replaces the en-dash/hyphen', () => {
+    const line = document.createElement('div');
+    line.textContent = 'Romans\uE6038:37\uEA8C\uE60339';
+    const { haystack, ranges } = buildTextLayerHaystack([line]);
+    const hit = findNeedleInHaystack(haystack, ranges, 'Romans 8:37');
+    expect(hit).not.toBeNull();
+    expect(haystack.slice(hit!.start, hit!.end)).toBe('romans 8:37');
+  });
+});
 
 describe('findMatchRange', () => {
   it('prefers an exact match', () => {

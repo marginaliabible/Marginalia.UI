@@ -32,16 +32,22 @@ export type MatchTextFolding = {
 };
 
 const WHITESPACE_CHAR = /\s/;
+/** Private Use Area (BMP + supplementary). pdf2htmlEX often maps spaces/hyphens to these. */
+const PRIVATE_USE_CHAR = /\p{Co}/u;
+const DOCUMENT_MATCH_SPACE_RUN = /[\s\p{Co}]+/gu;
+
+const isDocumentMatchSpace = (ch: string): boolean =>
+  WHITESPACE_CHAR.test(ch) || PRIVATE_USE_CHAR.test(ch);
 
 export const DOCUMENT_MATCH_FOLDING: MatchTextFolding = {
   foldChar: (ch) => ch.normalize('NFKC').toLowerCase(),
-  isSpace: (ch) => WHITESPACE_CHAR.test(ch),
+  isSpace: isDocumentMatchSpace,
 };
 
 export function normalizeDocumentMatchText(value: string | null | undefined): string {
   return (value ?? '')
     .normalize('NFKC')
-    .replace(/\s+/g, ' ')
+    .replace(DOCUMENT_MATCH_SPACE_RUN, ' ')
     .trim()
     .toLowerCase();
 }

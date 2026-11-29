@@ -84,6 +84,15 @@ describe('findScriptureReferences', () => {
     ]);
   });
 
+  it('finds en-dash ranges and lost-dash space pairs', () => {
+    expect(findScriptureReferences('Rom. 12:1–3', books)).toEqual([
+      { raw: 'Rom. 12:1–3', book: 'Romans', chapter: 12, verses: [1, 2, 3] },
+    ]);
+    expect(findScriptureReferences('love of God (Romans 12:1 3)!', books)).toEqual([
+      { raw: 'Romans 12:1 3', book: 'Romans', chapter: 12, verses: [1, 2, 3] },
+    ]);
+  });
+
   it('finds comma-separated verses', () => {
     expect(findScriptureReferences('As in Rom. 10:9, 10.', books)).toEqual([
       {
