@@ -402,6 +402,91 @@ describe('CloudFolderPicker Local Folders right pane', () => {
     expect(getFolderSize).toHaveBeenCalledTimes(1);
   });
 
+  it('reveals a Local document by expanding the right-pane selection tree', async () => {
+    const listChildren = jest.fn(async (_machineId: string, path: string) => {
+      if (path === 'G:\\Way Magazines') {
+        return [
+          { path: 'G:\\Way Magazines\\1960s', name: '1960s', kind: 'folder' as const },
+        ];
+      }
+      if (path === 'G:\\Way Magazines\\1960s') {
+        return [
+          {
+            path: 'G:\\Way Magazines\\1960s\\1964-7 J.pdf',
+            name: '1964-7 J.pdf',
+            kind: 'file' as const,
+            sizeBytes: 2048,
+          },
+        ];
+      }
+      return [];
+    });
+
+    const localFolders: LocalFoldersBinding = {
+      machines: [{
+        machineId: 'm-lucille',
+        name: 'Lucille',
+        online: true,
+        expanded: false,
+        entriesByPath: {},
+        expandedPaths: [],
+        loadingPaths: [],
+        selectedTargets: [{
+          id: 'G:\\Way Magazines',
+          kind: 'folder',
+          path: 'G:\\Way Magazines',
+          name: 'Way Magazines',
+          machineId: 'm-lucille',
+          tags: ['Way Mag'],
+        }],
+      }],
+      onConnect: jest.fn(),
+      onExpandMachine: jest.fn(),
+      onExpandPath: jest.fn(),
+      onTogglePath: jest.fn(),
+      onTargetsChange: jest.fn(),
+      listChildren,
+      getFolderSize: emptyGetFolderSize,
+      onEditMachine: jest.fn(),
+    };
+
+    render(
+      <CloudFolderPicker
+        sessions={{ google: null, microsoft: null }}
+        initialSelections={{ google: [], microsoft: [] }}
+        providerSyncFilesEnabled={{ google: false, microsoft: false }}
+        linkedProviders={{ google: false, microsoft: false }}
+        focusRequest={null}
+        revealRequest={{
+          requestId: 1,
+          target: {
+            kind: 'localFolders',
+            machineId: 'm-lucille',
+            path: 'G:\\Way Magazines\\1960s\\1964-7 J.pdf',
+          },
+        }}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        cloudSync={cloudSync}
+        localFolders={localFolders}
+      />
+    );
+
+    expect(await screen.findByLabelText('Stop syncing G:\\Way Magazines')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Way Magazines');
+    });
+    await waitFor(() => {
+      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Way Magazines\\1960s');
+    });
+
+    expect(await screen.findByText('1964-7 J.pdf')).toBeInTheDocument();
+    expect(screen.getByText('1960s')).toBeInTheDocument();
+    // Right-pane reveal should not expand the left Local Folders drive browser.
+    expect(screen.queryByLabelText('Expand G:\\')).not.toBeInTheDocument();
+  });
+
   it('hides Local Folders Connect when showConnect is false', async () => {
     const localFolders: LocalFoldersBinding = {
       machines: [{

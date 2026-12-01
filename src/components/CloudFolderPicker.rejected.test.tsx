@@ -8,6 +8,34 @@ import CloudFolderPicker, {
 import type { FederatedSession } from '../models/bible';
 import { __resetToastsForTests, getToasts } from '../services/toastService';
 
+function MockRescanButton({
+  documentLabel,
+  processed,
+}: {
+  documentLabel: string;
+  processed: boolean;
+}) {
+  return (
+    <button type="button" disabled={!processed} aria-label={`Re-scan ${documentLabel} using OCR`}>
+      <i className="fa-glasses" />
+    </button>
+  );
+}
+
+function MockReprocessButton({
+  documentLabel,
+  processed,
+}: {
+  documentLabel: string;
+  processed: boolean;
+}) {
+  return (
+    <button type="button" disabled={!processed} aria-label={`Blow away and reprocess ${documentLabel}`}>
+      <i className="fa-bomb" />
+    </button>
+  );
+}
+
 const cloudSync: CloudFolderSyncApi = {
   listFolderChildrenForSession: jest.fn(async (_session, parentId) => (
     parentId === 'g-folder'
@@ -19,6 +47,8 @@ const cloudSync: CloudFolderSyncApi = {
       : []
   )),
   listSupportedFolderContentsForSession: jest.fn(async () => ({ totalBytes: 0, files: [] })),
+  RescanOcrButton: MockRescanButton,
+  DeveloperReprocessButton: MockReprocessButton,
 };
 
 const googleSession = { provider: 'google', accessToken: 'token' } as unknown as FederatedSession;
@@ -74,6 +104,10 @@ describe('CloudFolderPicker rejected files', () => {
     expect(getToasts().map((toast) => toast.message)).toEqual([
       `'Thin.pdf' contains less than an average of one verse per page, and has been removed from your library.`,
     ]);
+
+    // Low-verse-ratio rejection must not disable re-scan / blow-away reprocess.
+    expect(rightPanel.getByRole('button', { name: 'Re-scan Thin.pdf using OCR' })).toBeEnabled();
+    expect(rightPanel.getByRole('button', { name: 'Blow away and reprocess Thin.pdf' })).toBeEnabled();
   });
 
   it('shows an unpublished conversion failure with the same greyed upload icon and a friendly toast', async () => {

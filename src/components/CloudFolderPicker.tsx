@@ -265,6 +265,44 @@ function normalizePathSegment(value: string): string {
     .toLowerCase();
 }
 
+/** Compare Local Folders paths case-insensitively with unified separators. */
+function normalizeLocalFsPath(path: string): string {
+  return path.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+}
+
+function isSameOrUnderLocalPath(path: string, ancestor: string): boolean {
+  const normalizedPath = normalizeLocalFsPath(path);
+  const normalizedAncestor = normalizeLocalFsPath(ancestor);
+  if (!normalizedPath || !normalizedAncestor) {
+    return false;
+  }
+  return normalizedPath === normalizedAncestor
+    || normalizedPath.startsWith(`${normalizedAncestor}\\`);
+}
+
+/** Join a Local Folders root path with relative segments, preserving the root's separator style. */
+function joinLocalFsPath(rootPath: string, segments: string[]): string {
+  if (segments.length === 0) {
+    return rootPath;
+  }
+  const sep = rootPath.includes('\\') && !rootPath.includes('/') ? '\\' : '/';
+  const base = rootPath.replace(/[\\/]+$/, '');
+  return `${base}${sep}${segments.join(sep)}`;
+}
+
+function localPathSegmentsUnderRoot(path: string, rootPath: string): string[] {
+  const normalizedPath = path.replace(/\//g, '\\').replace(/\\+$/, '');
+  const normalizedRoot = rootPath.replace(/\//g, '\\').replace(/\\+$/, '');
+  if (normalizedPath.length <= normalizedRoot.length) {
+    return [];
+  }
+  return normalizedPath
+    .slice(normalizedRoot.length)
+    .replace(/^[\\/]+/, '')
+    .split(/[\\/]/)
+    .filter(Boolean);
+}
+
 function summarizeChildNames(children: FolderTreeNode[], maxItems: number = 12): string {
   if (children.length === 0) {
     return '(none)';
@@ -2308,6 +2346,108 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     waitForChildrenLoaded,
   ]);
 
+  const revealLocalItem = useCallback(async (
+    machineId: string,
+    path: string,
+    isCancelled?: () => boolean
+  ): Promise<boolean> => {
+    setMobilePane('files');
+    setErrorMessage(null);
+
+    const targetPath = path.trim();
+    if (!targetPath) {
+      setErrorMessage('No path was available to reveal this document.');
+      showToast({
+        tone: 'error',
+        message: "Couldn't locate that document: no local path was available.",
+      });
+      return false;
+    }
+
+    const machineRoots = selectedRowsRef.current.filter((row) => row.machineId === machineId);
+    if (machineRoots.length === 0) {
+      setErrorMessage('No Local Folders selections are available for that computer in File Sync.');
+      showToast({
+        tone: 'error',
+        message: "Couldn't locate that document: no Local Folders are selected for that computer in File Sync.",
+      });
+      return false;
+    }
+
+    const matchingRoots = machineRoots
+      .filter((row) => isSameOrUnderLocalPath(targetPath, row.id))
+      .sort((left, right) => normalizeLocalFsPath(right.id).length - normalizeLocalFsPath(left.id).length);
+    const root = matchingRoots[0] ?? null;
+    if (!root) {
+      setErrorMessage('Unable to locate that document in your current File Sync selections.');
+      showToast({
+        tone: 'error',
+        message: 'Unable to locate that document in your current File Sync selections.',
+      });
+      return false;
+    }
+
+    if (normalizeLocalFsPath(root.id) === normalizeLocalFsPath(targetPath)) {
+      expandRightAncestors(root.key, [root.key]);
+      await flashSelectedRow(root.key, isCancelled);
+      return !isCancelled?.();
+    }
+
+    const segments = localPathSegmentsUnderRoot(targetPath, root.id);
+    if (segments.length === 0) {
+      setErrorMessage('Unable to locate that document in your current File Sync selections.');
+      showToast({
+        tone: 'error',
+        message: 'Unable to locate that document in your current File Sync selections.',
+      });
+      return false;
+    }
+
+    const ancestorKeys: string[] = [root.key];
+    for (let index = 0; index < segments.length - 1; index += 1) {
+      ancestorKeys.push(makeLocalNodeKey(machineId, joinLocalFsPath(root.id, segments.slice(0, index + 1))));
+    }
+    const itemKey = makeLocalNodeKey(machineId, joinLocalFsPath(root.id, segments));
+
+    expandRightAncestors(root.key, ancestorKeys);
+
+    for (const ancestorKey of ancestorKeys) {
+      if (isCancelled?.()) {
+        return false;
+      }
+      await waitForChildrenLoaded(ancestorKey);
+    }
+
+    if (isCancelled?.()) {
+      return false;
+    }
+
+    let resolvedItemKey = itemKey;
+    if (!nodesRef.current[resolvedItemKey]) {
+      const parentKey = ancestorKeys[ancestorKeys.length - 1];
+      const parent = nodesRef.current[parentKey];
+      const wantedName = normalizePathSegment(segments[segments.length - 1] || '');
+      const match = (parent?.childKeys || [])
+        .map((childKey) => nodesRef.current[childKey])
+        .find((child) => child && normalizePathSegment(child.name) === wantedName);
+      if (match) {
+        resolvedItemKey = match.key;
+      }
+    }
+
+    if (!nodesRef.current[resolvedItemKey]) {
+      setErrorMessage('Unable to locate that document in your current File Sync selections.');
+      showToast({
+        tone: 'error',
+        message: 'Unable to locate that document in your current File Sync selections.',
+      });
+      return false;
+    }
+
+    await flashSelectedRow(resolvedItemKey, isCancelled);
+    return !isCancelled?.();
+  }, [expandRightAncestors, flashSelectedRow, waitForChildrenLoaded]);
+
   useEffect(() => {
     if (!revealRequest || loadingRoots || !hasBootstrappedSelectionsRef.current) {
       return;
@@ -2330,7 +2470,34 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       };
     }
 
-    // Local Folders reveals are handled by Sanctum (expand machine tree + focusPath).
+    if (revealRequest.target.kind === 'localFolders') {
+      const { machineId, path } = revealRequest.target;
+      // Local selections are mirrored from Sanctum in a separate effect; wait until that lands.
+      if (localFolders) {
+        if (localFolders.machines.length === 0) {
+          return;
+        }
+        const machine = localFolders.machines.find((entry) => entry.machineId === machineId);
+        if (machine && machine.selectedTargets.length > 0) {
+          const mirrored = selectedRows.some((row) => row.machineId === machineId);
+          if (!mirrored) {
+            return;
+          }
+        }
+      }
+
+      setIsRevealingLocation(true);
+      void revealLocalItem(machineId, path, isCancelled).finally(() => {
+        if (!cancelled) {
+          setIsRevealingLocation(false);
+        }
+      });
+      return () => {
+        cancelled = true;
+        setIsRevealingLocation(false);
+      };
+    }
+
     if (revealRequest.target.kind !== 'cloud') {
       return;
     }
@@ -2350,7 +2517,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       cancelled = true;
       setIsRevealingLocation(false);
     };
-  }, [loadingRoots, revealCloudItem, revealRequest]);
+  }, [loadingRoots, localFolders, revealCloudItem, revealLocalItem, revealRequest, selectedRows]);
 
   const toggleRightExpanded = useCallback((groupKey: string, childKey: string) => {
     setRightExpandedKeyByParent((current) => {
@@ -2720,7 +2887,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
 
   const showRevealOverlay = Boolean(
     revealRequest
-    && revealRequest.target.kind === 'cloud'
+    && (revealRequest.target.kind === 'cloud' || revealRequest.target.kind === 'localFolders')
     && (loadingRoots || isRevealingLocation)
   );
 
@@ -3181,7 +3348,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                             documentId={node.id}
                             documentLabel={node.name}
                             fileName={node.name}
-                            processed={Boolean(processedDocumentIds?.[statusKey]?.has(node.id))}
+                            processed={Boolean(processedDocumentIds?.[statusKey]?.has(node.id)) || isRejected}
                             ocrApplied={ocrAppliedByDocumentId?.get(node.id) ?? null}
                             sizeLabel={formatFolderSize(node.sizeBytes, node.sizeKnown)}
                             variant="row"
@@ -3195,7 +3362,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                             documentId={node.id}
                             documentLabel={node.name}
                             fileName={node.name}
-                            processed={Boolean(processedDocumentIds?.[statusKey]?.has(node.id))}
+                            processed={Boolean(processedDocumentIds?.[statusKey]?.has(node.id)) || isRejected}
                             variant="row"
                             {...(rootSelection.machineId ? { machineId: rootSelection.machineId } : {})}
                           />
