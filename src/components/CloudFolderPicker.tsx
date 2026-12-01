@@ -74,6 +74,21 @@ export interface CloudFolderReprocessButtonProps {
   machineId?: string;
 }
 
+export type CloudFolderOcrApplied = null | 'tesseract' | 'azure';
+
+export interface CloudFolderRescanButtonProps {
+  userId: string | null | undefined;
+  provider: FederatedProvider | null;
+  documentId: string | null;
+  documentLabel: string;
+  fileName?: string;
+  processed: boolean;
+  ocrApplied?: CloudFolderOcrApplied | null;
+  sizeLabel: string;
+  variant?: 'toolbar' | 'row';
+  machineId?: string;
+}
+
 export interface CloudFolderOpenInCloudButtonProps {
   syncItem: DocumentSyncItem;
   documentLabel: string;
@@ -95,6 +110,7 @@ export interface CloudFolderSyncApi {
     driveId?: string
   ) => Promise<{ totalBytes: number; files: SupportedFolderFile[] }>;
   DeveloperReprocessButton?: ComponentType<CloudFolderReprocessButtonProps>;
+  RescanOcrButton?: ComponentType<CloudFolderRescanButtonProps>;
   OpenInCloudButton?: ComponentType<CloudFolderOpenInCloudButtonProps>;
 }
 
@@ -163,6 +179,8 @@ interface CloudFolderPickerProps {
   failedDocuments?: Partial<Record<string, ReadonlyMap<string, string>>>;
   // Cloud item ids with a published hash in documents.json (conversion finished).
   processedDocumentIds?: Partial<Record<string, ReadonlySet<string>>>;
+  /** documentId → package ocrApplied from meta.json (File Sync re-scan labels). */
+  ocrAppliedByDocumentId?: ReadonlyMap<string, CloudFolderOcrApplied | null>;
   userId?: string | null;
   subscriptions?: SubscriptionsBinding;
   cloudSync?: CloudFolderSyncApi;
@@ -939,6 +957,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
   skippedDocumentIds,
   failedDocuments,
   processedDocumentIds,
+  ocrAppliedByDocumentId,
   userId,
   subscriptions,
   cloudSync,
@@ -946,6 +965,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
 }) => {
   const cloudProvidersEnabled = Boolean(cloudSync);
   const ReprocessButton = cloudSync?.DeveloperReprocessButton;
+  const RescanButton = cloudSync?.RescanOcrButton;
   const OpenInCloudButton = cloudSync?.OpenInCloudButton;
   const isDesktopLayout = useDesktopLayout();
   const [loadingRoots, setLoadingRoots] = useState(true);
@@ -3154,6 +3174,20 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
                       </span>
 
                       <span className="cloud-folder-selected-action">
+                        {!isFolder && fileIcon?.supported && RescanButton && (
+                          <RescanButton
+                            userId={userId}
+                            provider={node.provider}
+                            documentId={node.id}
+                            documentLabel={node.name}
+                            fileName={node.name}
+                            processed={Boolean(processedDocumentIds?.[statusKey]?.has(node.id))}
+                            ocrApplied={ocrAppliedByDocumentId?.get(node.id) ?? null}
+                            sizeLabel={formatFolderSize(node.sizeBytes, node.sizeKnown)}
+                            variant="row"
+                            {...(rootSelection.machineId ? { machineId: rootSelection.machineId } : {})}
+                          />
+                        )}
                         {!isFolder && fileIcon?.supported && ReprocessButton && (
                           <ReprocessButton
                             userId={userId}

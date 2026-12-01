@@ -367,6 +367,17 @@
   justify-content: flex-end;
 }
 
+.btn.cloud-folder-selected-rescan {
+  font-size: 0.78rem;
+  color: var(--bs-primary);
+}
+
+.btn.cloud-folder-selected-rescan.is-disabled,
+.btn.cloud-folder-selected-rescan:disabled {
+  color: var(--bs-secondary-color);
+  opacity: 0.45;
+}
+
 .btn.cloud-folder-selected-reprocess {
   font-size: 0.78rem;
   color: var(--bs-danger);

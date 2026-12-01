@@ -13,7 +13,9 @@ import { useHelpTour } from '../help/HelpTourContext';
 import {
   HELP_OPEN_ARTICLE_EVENT,
   consumePendingHelpArticleId,
+  consumePendingHelpHeadingSlug,
   readHelpOpenArticleId,
+  readHelpOpenHeadingSlug,
 } from '../help/openHelpArticle';
 import './HelpPanel.scss';
 
@@ -188,22 +190,21 @@ const HelpPanel: React.FC<HelpPanelProps> = ({ isActive }) => {
   }, []);
 
   useEffect(() => {
-    const applyArticle = (articleId: string) => {
-      consumePendingHelpArticleId();
-      openArticle(articleId);
-    };
-
     const onOpenArticle = (event: Event) => {
       const articleId = readHelpOpenArticleId(event);
-      if (articleId) {
-        applyArticle(articleId);
+      if (!articleId) {
+        return;
       }
+      consumePendingHelpArticleId();
+      consumePendingHelpHeadingSlug();
+      openArticle(articleId, readHelpOpenHeadingSlug(event) ?? undefined);
     };
 
     window.addEventListener(HELP_OPEN_ARTICLE_EVENT, onOpenArticle);
     const pending = consumePendingHelpArticleId();
+    const pendingHeading = consumePendingHelpHeadingSlug();
     if (pending) {
-      openArticle(pending);
+      openArticle(pending, pendingHeading ?? undefined);
     }
 
     return () => window.removeEventListener(HELP_OPEN_ARTICLE_EVENT, onOpenArticle);

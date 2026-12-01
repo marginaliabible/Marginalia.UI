@@ -88,7 +88,9 @@ export const resolveSharedDocumentTitle: SharedDocumentTitleResolver = async ({ 
   ?? SHARED_DOCUMENT_FALLBACK_TITLE
 );
 
-/** `{ "title": string, "pageCount"?: number }`; a missing file (404) is expected. */
+export type PackageOcrApplied = null | 'tesseract' | 'azure';
+
+/** `{ "title": string, "pageCount"?: number, "ocrApplied"?: null | "tesseract" | "azure" }`; a missing file (404) is expected. */
 export async function readPackageMetaTitle(packageUrl: string): Promise<string | null> {
   try {
     const response = await fetchStorageAware(`${packageUrl}meta.json`);
@@ -100,6 +102,46 @@ export async function readPackageMetaTitle(packageUrl: string): Promise<string |
   } catch {
     return null;
   }
+}
+
+/** Reads `ocrApplied` from virtual meta.json. Missing/unknown → `null` (next re-scan is OCR). */
+export async function readPackageOcrApplied(packageUrl: string): Promise<PackageOcrApplied> {
+  try {
+    const response = await fetchStorageAware(`${packageUrl}meta.json`);
+    if (!response.ok) {
+      return null;
+    }
+    const payload: unknown = await response.json();
+    if (!isPlainObject(payload)) {
+      return null;
+    }
+    const value = payload['ocrApplied'];
+    if (value === 'tesseract' || value === 'azure') {
+      return value;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Parallel meta lookups keyed by content hash (File Sync re-scan labels). */
+export async function loadOcrAppliedByHashes(
+  hashes: readonly string[],
+  storageBaseUrl?: string
+): Promise<Map<string, PackageOcrApplied>> {
+  const base = (storageBaseUrl || getConfiguredStorageBaseUrl() || DEFAULT_STORAGE_BASE_URL).replace(/\/$/, '');
+  const unique = [...new Set(
+    hashes
+      .map((hash) => normalizeSharedDocumentHash(hash))
+      .filter((hash): hash is string => Boolean(hash))
+  )];
+  const result = new Map<string, PackageOcrApplied>();
+  await Promise.all(unique.map(async (hash) => {
+    const ocrApplied = await readPackageOcrApplied(buildSharedDocumentPackageUrl(hash, base));
+    result.set(hash, ocrApplied);
+  }));
+  return result;
 }
 
 /** The shell's `<title>`, else its first heading. pdf2htmlEX output usually has neither. */
