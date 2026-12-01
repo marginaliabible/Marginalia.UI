@@ -2448,8 +2448,33 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     return !isCancelled?.();
   }, [expandRightAncestors, flashSelectedRow, waitForChildrenLoaded]);
 
+  const handledRevealRequestIdRef = useRef<number | null>(null);
+  // Stable boolean so browse/selection churn does not retrigger locate after it has run.
+  const localRevealSelectionsReady = useMemo(() => {
+    if (!revealRequest || revealRequest.target.kind !== 'localFolders') {
+      return true;
+    }
+    const machineId = revealRequest.target.machineId;
+    if (!localFolders) {
+      return true;
+    }
+    if (localFolders.machines.length === 0) {
+      return false;
+    }
+    const machine = localFolders.machines.find((entry) => entry.machineId === machineId);
+    if (machine && machine.selectedTargets.length > 0) {
+      return selectedRows.some((row) => row.machineId === machineId);
+    }
+    return true;
+  }, [localFolders, revealRequest, selectedRows]);
+
   useEffect(() => {
     if (!revealRequest || loadingRoots || !hasBootstrappedSelectionsRef.current) {
+      return;
+    }
+    // A locate must run once per requestId. Re-running on browse/selection updates snaps the
+    // right pane back to the document every time the user tries to navigate away.
+    if (handledRevealRequestIdRef.current === revealRequest.requestId) {
       return;
     }
 
@@ -2457,6 +2482,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     const isCancelled = () => cancelled;
 
     if (revealRequest.target.kind === 'subscription') {
+      handledRevealRequestIdRef.current = revealRequest.requestId;
       setMobilePane('files');
       setIsSubscriptionsExpanded(true);
       setPendingSubscriptionReveal({
@@ -2471,23 +2497,17 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     }
 
     if (revealRequest.target.kind === 'localFolders') {
-      const { machineId, path } = revealRequest.target;
-      // Local selections are mirrored from Sanctum in a separate effect; wait until that lands.
-      if (localFolders) {
-        if (localFolders.machines.length === 0) {
-          return;
-        }
-        const machine = localFolders.machines.find((entry) => entry.machineId === machineId);
-        if (machine && machine.selectedTargets.length > 0) {
-          const mirrored = selectedRows.some((row) => row.machineId === machineId);
-          if (!mirrored) {
-            return;
-          }
-        }
+      if (!localRevealSelectionsReady) {
+        return;
       }
 
+      handledRevealRequestIdRef.current = revealRequest.requestId;
       setIsRevealingLocation(true);
-      void revealLocalItem(machineId, path, isCancelled).finally(() => {
+      void revealLocalItem(
+        revealRequest.target.machineId,
+        revealRequest.target.path,
+        isCancelled
+      ).finally(() => {
         if (!cancelled) {
           setIsRevealingLocation(false);
         }
@@ -2502,6 +2522,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       return;
     }
 
+    handledRevealRequestIdRef.current = revealRequest.requestId;
     setIsRevealingLocation(true);
     void revealCloudItem(
       revealRequest.target.provider,
@@ -2517,7 +2538,13 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       cancelled = true;
       setIsRevealingLocation(false);
     };
-  }, [loadingRoots, localFolders, revealCloudItem, revealLocalItem, revealRequest, selectedRows]);
+  }, [
+    loadingRoots,
+    localRevealSelectionsReady,
+    revealCloudItem,
+    revealLocalItem,
+    revealRequest,
+  ]);
 
   const toggleRightExpanded = useCallback((groupKey: string, childKey: string) => {
     setRightExpandedKeyByParent((current) => {
