@@ -5,7 +5,7 @@ import { setResourceHiddenTags, setResourceVerseMatchMode } from '../store/slice
 import { bibleService, type VerseResourcesPayload } from '../services/bibleService';
 import { assignHashWithoutScroll, buildDocumentLinkRoute, REOPEN_DOCUMENT_LINK_EVENT } from '../App';
 import type { OpenDocumentResourceLink } from '../models/windowMessages';
-import type { ResourceDocumentLinkKey, VerseResourceDocumentLink } from '../services/resourceLibraryService';
+import type { ResourceDocumentLinkKey } from '../services/resourceLibraryService';
 import { TAG_COLOR_PALETTE } from '../utils/resourceTagColors';
 import { useResourceTagColors } from '../hooks/useResourceTagColors';
 import { versesFromContext } from '../utils/selectedVerseContext';
@@ -475,7 +475,7 @@ function resourceLinksMatch(
   return left.doc === right.doc && (left.lib ?? null) === (right.lib ?? null);
 }
 
-function pageLinkMatchesViewerUrl(link: VerseResourceDocumentLink, sourceUrl: string): boolean {
+function pageLinkMatchesViewerUrl(link: { url: string }, sourceUrl: string): boolean {
   if (link.url === sourceUrl) {
     return true;
   }
@@ -484,7 +484,7 @@ function pageLinkMatchesViewerUrl(link: VerseResourceDocumentLink, sourceUrl: st
 }
 
 function isResourceDocumentOpen(
-  document: { link?: ResourceDocumentLinkKey; pageLinks: VerseResourceDocumentLink[] },
+  document: { link?: ResourceDocumentLinkKey; pageLinks: ReadonlyArray<{ url: string }> },
   isOpen: boolean,
   sourceUrl: string | null,
   resourceLink: OpenDocumentResourceLink | null
