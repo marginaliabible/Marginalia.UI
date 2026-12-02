@@ -413,6 +413,62 @@ describe('ResourcesPanel multi-verse selection', () => {
     });
   });
 
+  it('highlights the open markup document even when the viewer uses the pages shell URL', async () => {
+    (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
+      selector({
+        ui: {
+          sourceUrls: [],
+          resourceHiddenTags: [],
+          resourceVerseMatchMode: 'all',
+          translatorItalics: true,
+          translatorParagraphMarks: true,
+          pdfViewer: {
+            isOpen: true,
+            kind: 'markup',
+            sourceUrl: 'https://storage.example.com/documents/ab/cd/abcd/pages/index.html',
+            title: 'Synced Notes',
+            page: 7,
+            matchRaws: [],
+            focusNonce: 1,
+            resourceLink: { doc: 'abcd' },
+          },
+        },
+        bible: { currentBible: null, isPanelDetached: false },
+      })
+    ));
+    (bibleService.getResourcesForVerse as jest.Mock).mockResolvedValue(documentPayload(1, [{
+      libraryId: 'cloud',
+      libraryLabel: 'Google Drive',
+      documentId: 'drive-file-id',
+      title: 'Synced Notes',
+      tags: [],
+      pages: [7],
+      pageLinks: [{
+        page: 7,
+        url: 'https://storage.example.com/documents/ab/cd/abcd/pages/',
+        viewer: 'markup',
+      }],
+      hash: 'abcd',
+      link: { doc: 'abcd' },
+    }, {
+      libraryId: 'publisher',
+      libraryLabel: 'Publisher',
+      documentId: 'other',
+      title: 'Other Notes',
+      tags: [],
+      pages: [3],
+      pageLinks: [{ page: 3, url: 'https://example.com/other.pdf', viewer: 'pdf' }],
+      link: { doc: 'other', lib: 'pub' },
+    }]));
+
+    const { findByText, container } = render(<ResourcesPanel tab={resourcesTab} isActive={true} />);
+    expect(await findByText('Synced Notes')).toBeTruthy();
+
+    const selected = container.querySelectorAll('.resource-document.is-selected');
+    expect(selected).toHaveLength(1);
+    expect(selected[0]?.textContent).toContain('Synced Notes');
+  });
+
   it('limits the sticky verse preview to five verses and shows overflow', async () => {
     (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
       selector({

@@ -59,6 +59,7 @@ const sharedOpenAction = (title: string, matchRaws: string[]) => ({
     syncItem: null,
     subscriptionItem: null,
     shared: true,
+    resourceLink: { doc: SHARED_HASH },
   },
 });
 
@@ -105,6 +106,7 @@ const openAction = (matchRaws: string[]) => ({
     kind: 'markup',
     syncItem: { provider: 'google', itemId: 'drive-file-1' },
     subscriptionItem: null,
+    resourceLink: { doc: 'abc' },
   },
 });
 
@@ -289,7 +291,13 @@ describe('useDocumentLinkRoute', () => {
     renderHook(() => useDocumentLinkRoute({ ready: true }));
 
     // The mocked verse resources cite doc "abc", not this hash, so nothing is highlighted.
-    await waitFor(() => expect(dispatch).toHaveBeenCalledWith(openAction([])));
+    await waitFor(() => expect(dispatch).toHaveBeenCalledWith({
+      ...openAction([]),
+      payload: {
+        ...openAction([]).payload,
+        resourceLink: { doc: SHARED_HASH },
+      },
+    }));
     expect(findSharedDocument).not.toHaveBeenCalled();
     expect(findSharedDocumentPageRaws).not.toHaveBeenCalled();
   });

@@ -181,6 +181,25 @@ describe('bibleSlice verse tab context', () => {
     });
     expect(state.lastVersePanelType).toBe('translations');
   });
+
+  it('openVerseTabs can force Resources even after Translations was last used', () => {
+    const afterTranslations = reducer(undefined, openVerseTabs({
+      ...genesisOneOne,
+      hasResources: true,
+      preferPanel: 'translations',
+    }));
+
+    const forced = reducer(afterTranslations, openVerseTabs({
+      ...romansTenNine,
+      hasResources: true,
+      preferPanel: 'resources',
+    }));
+
+    const activeTab = forced.tabs.find((tab) => tab.id === forced.activeTabId);
+    expect(activeTab?.type).toBe('resources');
+    expect(activeTab?.verseContext).toEqual(romansTenNine);
+    expect(forced.lastVersePanelType).toBe('resources');
+  });
 });
 
 describe('bibleSlice help tab', () => {

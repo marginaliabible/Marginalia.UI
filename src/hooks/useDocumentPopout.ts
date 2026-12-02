@@ -56,6 +56,7 @@ export const toOpenDocumentPayload = (viewer: RootState['ui']['pdfViewer']): Ope
       syncItem: viewer.syncItem,
       subscriptionItem: viewer.subscriptionItem,
       ...(viewer.shared ? { shared: true } : {}),
+      ...(viewer.resourceLink ? { resourceLink: viewer.resourceLink } : {}),
     }
     : null
 );

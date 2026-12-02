@@ -4,12 +4,15 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setResourceHiddenTags, setResourceVerseMatchMode } from '../store/slices/uiSlice';
 import { bibleService, type VerseResourcesPayload } from '../services/bibleService';
 import { assignHashWithoutScroll, buildDocumentLinkRoute, REOPEN_DOCUMENT_LINK_EVENT } from '../App';
+import type { OpenDocumentResourceLink } from '../models/windowMessages';
+import type { ResourceDocumentLinkKey, VerseResourceDocumentLink } from '../services/resourceLibraryService';
 import { TAG_COLOR_PALETTE } from '../utils/resourceTagColors';
 import { useResourceTagColors } from '../hooks/useResourceTagColors';
 import { versesFromContext } from '../utils/selectedVerseContext';
 import { mergePageLinks, mergeVerseResourcePayloads, type ResourceVerseMatchMode } from '../utils/verseResources';
 import { groupPageLinksByChapter } from '../utils/resourceDocumentChapters';
 import { markupFlagsFromBible } from '../utils/verseMarkup';
+import { buildMarkupDocumentShellUrl } from '../utils/resourceLibraryConfig';
 import { useRevealVerseSelectionInBible } from '../hooks/useDocumentScriptureNavigation';
 import { useSourcePreferences } from '../hooks/useSourcePreferences';
 import { VerseReferenceLabel, VerseTextList } from './VersePreview';
@@ -342,8 +345,12 @@ const ResourcesPanel: React.FC<ResourcesPanelProps> = ({ tab, isActive, onBefore
               ) : (
                 <div className="d-flex flex-column gap-2" data-help="resources-document-list">
                   {groupedDocuments.map((document, documentIndex) => {
-                    const isSelected = pdfViewer.isOpen
-                      && document.pageLinks.some((link) => link.url === pdfViewer.sourceUrl);
+                    const isSelected = isResourceDocumentOpen(
+                      document,
+                      pdfViewer.isOpen,
+                      pdfViewer.sourceUrl,
+                      pdfViewer.resourceLink
+                    );
 
                     return (
                     <div
@@ -457,6 +464,39 @@ const ResourcesPanel: React.FC<ResourcesPanelProps> = ({ tab, isActive, onBefore
     </div>
   );
 };
+
+function resourceLinksMatch(
+  left: ResourceDocumentLinkKey | OpenDocumentResourceLink | null | undefined,
+  right: ResourceDocumentLinkKey | OpenDocumentResourceLink | null | undefined
+): boolean {
+  if (!left?.doc || !right?.doc) {
+    return false;
+  }
+  return left.doc === right.doc && (left.lib ?? null) === (right.lib ?? null);
+}
+
+function pageLinkMatchesViewerUrl(link: VerseResourceDocumentLink, sourceUrl: string): boolean {
+  if (link.url === sourceUrl) {
+    return true;
+  }
+  // Markup opens through the pages shell (…/pages/index.html); page links store the pages folder.
+  return buildMarkupDocumentShellUrl(link.url) === sourceUrl;
+}
+
+function isResourceDocumentOpen(
+  document: { link?: ResourceDocumentLinkKey; pageLinks: VerseResourceDocumentLink[] },
+  isOpen: boolean,
+  sourceUrl: string | null,
+  resourceLink: OpenDocumentResourceLink | null
+): boolean {
+  if (!isOpen) {
+    return false;
+  }
+  if (resourceLinksMatch(document.link, resourceLink)) {
+    return true;
+  }
+  return Boolean(sourceUrl && document.pageLinks.some((link) => pageLinkMatchesViewerUrl(link, sourceUrl)));
+}
 
 function pickReadableTextColor(color: string): string {
   const rgb = parseColorToRgb(color);

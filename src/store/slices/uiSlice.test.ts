@@ -97,12 +97,19 @@ describe('uiSlice document viewer', () => {
       sourceUrl: 'https://example.com/doc.pdf',
       page: 2,
       matchRaws: [' 1 Pet. 2:24 ', '1Pe 2:24', '', '1 Pet. 2:24'],
+      resourceLink: { doc: 'notes', lib: 'lib-a' },
     }));
 
-    expect(opened.pdfViewer).toMatchObject({ isOpen: true, page: 2, matchRaws: ['1 Pet. 2:24', '1Pe 2:24'] });
+    expect(opened.pdfViewer).toMatchObject({
+      isOpen: true,
+      page: 2,
+      matchRaws: ['1 Pet. 2:24', '1Pe 2:24'],
+      resourceLink: { doc: 'notes', lib: 'lib-a' },
+    });
 
     const reopened = reducer(opened, openDocumentViewer({ sourceUrl: 'https://example.com/doc.pdf', page: 2 }));
     expect(reopened.pdfViewer.matchRaws).toEqual([]);
+    expect(reopened.pdfViewer.resourceLink).toBeNull();
     expect(reopened.pdfViewer.focusNonce).toBe(opened.pdfViewer.focusNonce + 1);
   });
 

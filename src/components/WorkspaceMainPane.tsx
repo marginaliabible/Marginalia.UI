@@ -247,7 +247,7 @@ const WorkspaceMainPane: React.FC<WorkspaceMainPaneProps> = ({
     }
   }, [isPanelFloating, isPanelDetached, setIsMobilePanelOpen]);
 
-  const openVersePanel = (verse: number, options?: { expandMobile?: boolean }) => {
+  const openVersePanel = (verse: number, options?: { expandMobile?: boolean; preferResources?: boolean }) => {
     // Ensures verse tabs exist (and expands on mobile when requested).
     // Displayed verse context is driven by selection via useVerseTabContextSync.
     if (options?.expandMobile) {
@@ -263,7 +263,13 @@ const WorkspaceMainPane: React.FC<WorkspaceMainPaneProps> = ({
           sourceUrls,
           sourcePreferences
         );
-        const payload = { book: selectedBook, chapter: selectedChapter, verse, hasResources };
+        const payload = {
+          book: selectedBook,
+          chapter: selectedChapter,
+          verse,
+          hasResources,
+          ...(options?.preferResources && hasResources ? { preferPanel: 'resources' as const } : {}),
+        };
         routeInteraction(
           { kind: 'panel', type: 'open-verse-tabs', payload },
           () => dispatch(openVerseTabs(payload))
@@ -301,7 +307,7 @@ const WorkspaceMainPane: React.FC<WorkspaceMainPaneProps> = ({
       dispatch(setVerseSelection({ translationId, verses: [verse], anchorVerse: verse }));
       setKeyboardCursor(translationId, verse, verse);
     }
-    openVersePanel(verse, { expandMobile: true });
+    openVersePanel(verse, { expandMobile: true, preferResources: true });
   };
 
   const handleVerseCellSelect = (

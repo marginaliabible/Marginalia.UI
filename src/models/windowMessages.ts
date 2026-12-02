@@ -36,6 +36,12 @@ export interface ShowVersesPayload {
   openPanel?: VersePanelType;
 }
 
+/** Stable identity for a library document (`doc` is the content hash when known). */
+export interface OpenDocumentResourceLink {
+  doc: string;
+  lib?: string;
+}
+
 export interface OpenDocumentPayload {
   sourceUrl: string;
   title?: string;
@@ -45,6 +51,8 @@ export interface OpenDocumentPayload {
   syncItem?: DocumentSyncItem | null;
   subscriptionItem?: DocumentSubscriptionItem | null;
   shared?: boolean;
+  /** When set, Resources can highlight this document without relying on viewer URLs. */
+  resourceLink?: OpenDocumentResourceLink | null;
 }
 
 export interface StartHelpTourPayload {

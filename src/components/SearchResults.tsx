@@ -214,6 +214,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({ tab, goToReference, onBef
         libraryKey: match.libraryKey,
         resourceKey: match.resourceKey,
       }),
+      resourceLink: match.link,
     };
     routeInteraction(
       { kind: 'document', type: 'open-document', payload },

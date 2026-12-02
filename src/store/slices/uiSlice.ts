@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { FederatedProvider, ThemePreference } from '../../models/bible';
 import type { DocumentSubscriptionItem } from '../../models/accountSync';
 import type { ResourceVerseMatchMode } from '../../utils/verseResources';
-import type { SharedSettings } from '../../models/windowMessages';
+import type { OpenDocumentResourceLink, SharedSettings } from '../../models/windowMessages';
 import {
   normalizeDisabledSourceItems,
   normalizeResourceTagOverrides,
@@ -57,6 +57,8 @@ interface UiState {
     subscriptionItem: DocumentSubscriptionItem | null;
     /** Opened from a shared link straight from storage; not in any of the user's libraries. */
     shared: boolean;
+    /** Library document identity used to highlight the open document in Resources. */
+    resourceLink: OpenDocumentResourceLink | null;
   };
   /** Shown when a shared document link can't be opened from the user's libraries. */
   documentLinkNotice: string | null;
@@ -97,6 +99,7 @@ const initialState: UiState = {
     syncItem: null,
     subscriptionItem: null,
     shared: false,
+    resourceLink: null,
   },
   documentLinkNotice: null,
   theme: 'light',
@@ -115,6 +118,16 @@ interface OpenDocumentViewerPayload {
   syncItem?: DocumentSyncItem | null;
   subscriptionItem?: DocumentSubscriptionItem | null;
   shared?: boolean;
+  resourceLink?: OpenDocumentResourceLink | null;
+}
+
+function normalizeResourceLink(value: OpenDocumentResourceLink | null | undefined): OpenDocumentResourceLink | null {
+  const doc = value?.doc?.trim() ?? '';
+  if (!doc) {
+    return null;
+  }
+  const lib = value?.lib?.trim();
+  return lib ? { doc, lib } : { doc };
 }
 
 function normalizeMatchRaws(value: readonly unknown[] | null | undefined): string[] {
@@ -145,6 +158,7 @@ function buildOpenViewerState(previousFocusNonce: number, payload: OpenDocumentV
     syncItem: payload.syncItem ?? null,
     subscriptionItem: payload.subscriptionItem ?? null,
     shared: payload.shared === true,
+    resourceLink: normalizeResourceLink(payload.resourceLink),
   };
 }
 
@@ -415,6 +429,14 @@ const uiSlice = createSlice({
       }
       if (next.pdfViewer && typeof next.pdfViewer.shared !== 'boolean') {
         next.pdfViewer = { ...next.pdfViewer, shared: false };
+      }
+      if (next.pdfViewer && typeof next.pdfViewer.resourceLink === 'undefined') {
+        next.pdfViewer = { ...next.pdfViewer, resourceLink: null };
+      } else if (next.pdfViewer) {
+        next.pdfViewer = {
+          ...next.pdfViewer,
+          resourceLink: normalizeResourceLink(next.pdfViewer.resourceLink),
+        };
       }
       if (next.pdfViewer && !Array.isArray(next.pdfViewer.matchRaws)) {
         const legacyMatchRaw = (next.pdfViewer as { matchRaw?: unknown }).matchRaw;

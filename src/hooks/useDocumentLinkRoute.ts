@@ -153,6 +153,11 @@ export const useDocumentLinkRoute = ({ ready }: UseDocumentLinkRouteOptions): vo
 
     let target: Omit<OpenDocumentPayload, 'page' | 'matchRaws'>;
     let sharedPagesUrl: string | null = null;
+    // Content-hash docs are case-insensitive; keep publisher documentIds as authored.
+    const sharedHash = link.lib ? null : normalizeSharedDocumentHash(link.doc);
+    const resourceLink = link.lib
+      ? { doc: link.doc, lib: link.lib }
+      : { doc: sharedHash ?? link.doc };
     if (resolved) {
       target = {
         sourceUrl: resolved.viewer === 'markup' ? buildMarkupDocumentShellUrl(resolved.url) : resolved.url,
@@ -169,10 +174,10 @@ export const useDocumentLinkRoute = ({ ready }: UseDocumentLinkRouteOptions): vo
           libraryKey: resolved.libraryKey,
           resourceKey: resolved.resourceKey,
         }),
+        resourceLink,
       };
     } else {
       // Not in the user's libraries: a content-hash link opens the rendered package straight from storage.
-      const sharedHash = link.lib ? null : normalizeSharedDocumentHash(link.doc);
       const lookup: SharedDocumentLookup = sharedHash
         ? await findSharedDocument(sharedHash, sourceUrls)
         : { status: 'not-found' };
@@ -195,6 +200,7 @@ export const useDocumentLinkRoute = ({ ready }: UseDocumentLinkRouteOptions): vo
         syncItem: null,
         subscriptionItem: null,
         shared: true,
+        resourceLink,
       };
     }
 

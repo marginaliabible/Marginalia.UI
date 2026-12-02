@@ -24,6 +24,7 @@ import {
   type ResourcesFileLike,
 } from '../utils/resourceLibraryConfig';
 import { fetchStorageAware } from './storageAuthenticatedFetch';
+import { buildResourceDocumentLinkKey, type ResourceDocumentLinkKey } from './resourceLibraryService';
 import {
   applyResourceTagOverride,
   BUILT_IN_LIBRARY_KEY,
@@ -51,6 +52,8 @@ export interface ResourceDocumentTitleSearchMatch {
   viewer: DocumentViewerKind;
   libraryKey?: string;
   resourceKey?: string;
+  /** Shareable document identity for highlighting the open viewer in Resources. */
+  link: ResourceDocumentLinkKey;
 }
 
 export interface ResourceDocumentTitleSearchResultSet {
@@ -190,6 +193,7 @@ export async function searchResourceDocumentTitles(
       viewer,
       libraryKey,
       resourceKey,
+      link: buildResourceDocumentLinkKey(resourcesUrl, { documentId, hash }),
     };
   });
 
