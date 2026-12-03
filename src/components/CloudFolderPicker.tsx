@@ -872,16 +872,20 @@ function computeUsageSnapshot(
     }
     let rootBytes = node?.sizeKnown ? Math.max(0, node.sizeBytes) : 0;
     const skippedIds = skippedDocumentIds?.[outcomeProviderKey(row)];
-    for (const excludedId of row.excludedItemIds) {
-      const excludedKey = row.machineId
-        ? makeLocalNodeKey(row.machineId, excludedId)
-        : makeNodeKey(row.provider, excludedId);
-      const excludedNode = nodes[excludedKey];
-      if (excludedNode?.sizeKnown) {
-        rootBytes = Math.max(0, rootBytes - excludedNode.sizeBytes);
+    // Cloud folder sizes are gross (full supported tree). Local getFolderSize already applies
+    // excluded/included, so subtracting exclusions again would zero-out the bar once an excluded
+    // child becomes sizeKnown (e.g. after expanding the selection row).
+    if (!isLocal) {
+      for (const excludedId of row.excludedItemIds) {
+        const excludedKey = makeNodeKey(row.provider, excludedId);
+        const excludedNode = nodes[excludedKey];
+        if (excludedNode?.sizeKnown) {
+          rootBytes = Math.max(0, rootBytes - excludedNode.sizeBytes);
+        }
       }
     }
-    // Included overrides under an excluded ancestor were subtracted with that ancestor — add them back.
+    // Included overrides under an excluded ancestor: cloud subtracts the ancestor first; local
+    // getFolderSize skips excluded dirs entirely — either way, add the override back when known.
     for (const includedId of row.includedItemIds) {
       const includedKey = row.machineId
         ? makeLocalNodeKey(row.machineId, includedId)

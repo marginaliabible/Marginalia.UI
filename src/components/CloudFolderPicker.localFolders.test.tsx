@@ -402,6 +402,109 @@ describe('CloudFolderPicker Local Folders right pane', () => {
     expect(getFolderSize).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps Local usage at the net root size after an excluded child is sized', async () => {
+    const onUsageSnapshotChange = jest.fn();
+    const listChildren = jest.fn(async (_machineId: string, path: string) => {
+      if (path === 'C:/Docs') {
+        return [
+          { path: 'C:/Docs/Keep', name: 'Keep', kind: 'folder' as const },
+          { path: 'C:/Docs/Skip', name: 'Skip', kind: 'folder' as const },
+        ];
+      }
+      return [];
+    });
+    const getFolderSize = jest.fn(async (_machineId: string, path: string) => {
+      if (path === 'C:/Docs') {
+        // Net of exclusions (Skip omitted), matching Watchman getFolderSize.
+        return {
+          sizeBytes: 2300,
+          children: [{ path: 'C:/Docs/Keep', sizeBytes: 2300 }],
+        };
+      }
+      if (path === 'C:/Docs/Skip') {
+        return { sizeBytes: 8900, children: [] };
+      }
+      if (path === 'C:/Docs/Keep') {
+        return { sizeBytes: 2300, children: [] };
+      }
+      return { sizeBytes: 0, children: [] };
+    });
+
+    const localFolders: LocalFoldersBinding = {
+      machines: [{
+        machineId: 'm1',
+        name: 'Desk',
+        online: true,
+        expanded: false,
+        entriesByPath: {},
+        expandedPaths: [],
+        loadingPaths: [],
+        selectedTargets: [{
+          id: 'C:/Docs',
+          kind: 'folder',
+          path: 'C:/Docs',
+          name: 'Docs',
+          machineId: 'm1',
+          sizeBytes: 2300,
+          sizeKnown: true,
+          excludedItemIds: ['C:/Docs/Skip'],
+        }],
+      }],
+      onConnect: jest.fn(),
+      onExpandMachine: jest.fn(),
+      onExpandPath: jest.fn(),
+      onTogglePath: jest.fn(),
+      onTargetsChange: jest.fn(),
+      listChildren,
+      getFolderSize,
+      onEditMachine: jest.fn(),
+    };
+
+    render(
+      <CloudFolderPicker
+        sessions={{ google: null, microsoft: null }}
+        initialSelections={{ google: [], microsoft: [] }}
+        providerSyncFilesEnabled={{ google: false, microsoft: false }}
+        linkedProviders={{ google: false, microsoft: false }}
+        focusRequest={null}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        onUsageSnapshotChange={onUsageSnapshotChange}
+        cloudSync={cloudSync}
+        localFolders={localFolders}
+      />
+    );
+
+    await waitFor(() => {
+      const snapshots = onUsageSnapshotChange.mock.calls.map((call) => call[0]);
+      expect(snapshots.some((snapshot) => (
+        snapshot.selectedBytes === 2300 && snapshot.sizesReady
+      ))).toBe(true);
+    });
+
+    const selectedExpand = screen.getAllByLabelText('Expand Docs').find((button) => (
+      button.closest('.cloud-folder-selected-list') != null
+    ));
+    expect(selectedExpand).toBeTruthy();
+    fireEvent.click(selectedExpand!);
+
+    expect(await screen.findByText('Skip')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(getFolderSize).toHaveBeenCalledWith('m1', 'C:/Docs/Skip', expect.any(Object));
+    });
+    await waitFor(() => {
+      const snapshots = onUsageSnapshotChange.mock.calls.map((call) => call[0]);
+      const latest = snapshots[snapshots.length - 1];
+      expect(latest.selectedBytes).toBe(2300);
+      expect(latest.sizesReady).toBe(true);
+    });
+    // After the net root is known, sizing the excluded child must not subtract it again.
+    const allBytes = onUsageSnapshotChange.mock.calls.map((call) => call[0].selectedBytes as number);
+    const firstNet = allBytes.indexOf(2300);
+    expect(firstNet).toBeGreaterThanOrEqual(0);
+    expect(allBytes.slice(firstNet).every((bytes) => bytes === 2300)).toBe(true);
+  });
+
   it('reveals a Local document by expanding the right-pane selection tree', async () => {
     const listChildren = jest.fn(async (_machineId: string, path: string) => {
       if (path === 'G:\\Way Magazines') {
