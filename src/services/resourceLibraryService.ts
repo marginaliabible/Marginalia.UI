@@ -33,7 +33,12 @@ import {
   resourcesUrlKey,
   type SourcePreferences,
 } from '../utils/sourceSubscriptions';
-import { fetchStorageAware } from './storageAuthenticatedFetch';
+import {
+  loadPackageMetasByHashes,
+  resolveDocumentPresentation,
+  type PackageMeta,
+} from './packageMetaService';
+import { fetchStorageAware, isStorageGatewayUrl } from './storageAuthenticatedFetch';
 
 interface ResourceLibraryDB extends DBSchema {
   resourceShards: {
@@ -102,7 +107,7 @@ export interface VerseResourceDocument {
   resourceKey?: string;
   /** Content hash (SHA-256 of the source file) when the manifest publishes one. */
   hash?: string;
-  /** TOC chapters when documents.json published them. */
+  /** TOC chapters from documents.json (subscription) or package meta.json (Markup). */
   chapters?: Array<{ title: string; page: number }>;
   /** Identifies this document in shareable page links; the same for every user who has it. */
   link: ResourceDocumentLinkKey;
@@ -329,10 +334,18 @@ export class ResourceLibraryService {
         continue;
       }
 
+      const meta = library.documentViewer === 'markup' && document.hash
+        ? (await loadPackageMetasByHashes([document.hash], {
+          generation: library.modifiedOn,
+          storageBaseUrl: storageBaseUrlFromResourcesUrl(library.resourcesUrl),
+        })).get(String(document.hash).trim().toLowerCase())
+        : null;
+      const presentation = resolveDocumentPresentation(document, meta);
+
       return {
         libraryId: library.id,
         documentId: document.documentId,
-        title: document.title,
+        title: presentation.title,
         ...(document.hash ? { hash: document.hash } : {}),
         cloudProvider: readCloudSyncProviderFromResourcesUrl(library.resourcesUrl),
         localFoldersMachineId: readLocalFoldersMachineIdFromResourcesUrl(library.resourcesUrl),
@@ -365,6 +378,13 @@ export class ResourceLibraryService {
 
     for (const library of libraries) {
       const matches = await this.findResourceOccurrences(library, book, chapter, verse);
+      const metaByHash = library.documentViewer === 'markup'
+        ? await loadPackageMetasForLibraryDocuments(
+          library,
+          matches.map((match) => library.documentsById.get(match.documentId)).filter(Boolean) as ResourceDocumentEntry[],
+        )
+        : new Map<string, PackageMeta | null>();
+
       for (const match of matches) {
         // Research shards tag occurrences by content hash; documents.json keys by cloud id
         // (with hash as a sibling field). Resolve either form to the same manifest entry.
@@ -396,13 +416,17 @@ export class ResourceLibraryService {
           }
         }
 
+        const hashKey = String(document.hash ?? '').trim().toLowerCase();
+        const meta = hashKey ? metaByHash.get(hashKey) : null;
+        const presentation = resolveDocumentPresentation(document, meta);
+
         const nextDoc: VerseResourceDocument = {
           libraryId: library.id,
           libraryLabel: library.label,
           documentId: document.documentId,
           cloudProvider: readCloudSyncProviderFromResourcesUrl(library.resourcesUrl),
           localFoldersMachineId: readLocalFoldersMachineIdFromResourcesUrl(library.resourcesUrl),
-          title: document.title,
+          title: presentation.title,
           tags,
           pages: nextPages,
           pageLinks: nextPages.map((page) => ({
@@ -414,7 +438,7 @@ export class ResourceLibraryService {
           libraryKey: resolveLibraryKey(library.configuredSourceUrl, normalizedSourceUrls),
           resourceKey: resourceDocumentKey(library.resourcesUrl, document.documentId),
           ...(document.hash ? { hash: document.hash } : {}),
-          ...(document.chapters && document.chapters.length > 0 ? { chapters: document.chapters } : {}),
+          ...(presentation.chapters ? { chapters: presentation.chapters } : {}),
           link: buildResourceDocumentLinkKey(library.resourcesUrl, document),
         };
 
@@ -921,6 +945,33 @@ function parseOccurrenceItems(value: unknown): Array<{ documentId: string; page:
   }
 
   return occurrences;
+}
+
+function storageBaseUrlFromResourcesUrl(resourcesUrl: string): string | undefined {
+  try {
+    if (isStorageGatewayUrl(resourcesUrl)) {
+      return new URL(resourcesUrl).origin;
+    }
+  } catch {
+    // ignore malformed URLs
+  }
+  return undefined;
+}
+
+async function loadPackageMetasForLibraryDocuments(
+  library: ResolvedResourceLibrary,
+  documents: ResourceDocumentEntry[],
+): Promise<Map<string, PackageMeta | null>> {
+  const hashes = documents
+    .map((document) => String(document.hash ?? '').trim())
+    .filter(Boolean);
+  if (hashes.length === 0) {
+    return new Map();
+  }
+  return loadPackageMetasByHashes(hashes, {
+    generation: library.modifiedOn,
+    storageBaseUrl: storageBaseUrlFromResourcesUrl(library.resourcesUrl),
+  });
 }
 
 function parseResourceDocuments(documents: unknown[]): ResourceDocumentEntry[] {

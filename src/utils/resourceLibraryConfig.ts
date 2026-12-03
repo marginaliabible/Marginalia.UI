@@ -43,13 +43,17 @@ export interface DocumentsFileLike {
   documents: unknown[];
 }
 
-/** TOC chapter entry from documents.json (`page` is the PDF page where the chapter starts). */
+/** TOC chapter entry (`page` is the PDF page where the chapter starts). */
 export interface ResourceDocumentChapter {
   title: string;
   page: number;
 }
 
-// Canonical shape for a single documents.json entry, shared across parsing, caching, and URL building.
+/**
+ * Canonical shape for a single documents.json entry, shared across parsing, caching, and URL building.
+ * For Markup packages, chapters usually live on package `meta.json`; a manifest `title`/`chapters`
+ * field overlays package meta when present (subscription exports may embed chapters here).
+ */
 export interface ResourceDocumentEntry {
   documentId: string;
   title: string;

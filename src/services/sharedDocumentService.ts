@@ -1,9 +1,16 @@
 import { getCanonicalBookName } from '../utils/book-aliases';
 import { canonicalBookFromRefToken } from '../utils/osisBookCodes';
 import { buildPageVersesJsonUrl, parsePageVerseEntries, parseReferenceRef } from '../utils/pageVerseReferences';
-import { buildMarkupDocumentShellUrl, isPlainObject, readString } from '../utils/resourceLibraryConfig';
+import { buildMarkupDocumentShellUrl } from '../utils/resourceLibraryConfig';
+import {
+  fetchPackageMeta,
+  loadPackageMetasByHashes,
+  type PackageOcrApplied,
+} from './packageMetaService';
 import { fetchStorageAware, isStorageGatewayUrl } from './storageAuthenticatedFetch';
 import { getConfiguredStorageBaseUrl } from './storageEnv';
+
+export type { PackageOcrApplied } from './packageMetaService';
 
 const DEFAULT_STORAGE_BASE_URL = 'https://storage.marginaliabible.com';
 const SHARED_DOCUMENT_HASH_PATTERN = /^[0-9a-f]{64}$/i;
@@ -88,59 +95,35 @@ export const resolveSharedDocumentTitle: SharedDocumentTitleResolver = async ({ 
   ?? SHARED_DOCUMENT_FALLBACK_TITLE
 );
 
-export type PackageOcrApplied = null | 'tesseract' | 'azure';
-
-/** `{ "title": string, "pageCount"?: number, "ocrApplied"?: null | "tesseract" | "azure" }`; a missing file (404) is expected. */
+/** `{ "title": string, "pageCount"?: number, "ocrApplied"?: ... }`; a missing file (404) is expected. */
 export async function readPackageMetaTitle(packageUrl: string): Promise<string | null> {
-  try {
-    const response = await fetchStorageAware(`${packageUrl}meta.json`);
-    if (!response.ok) {
-      return null;
-    }
-    const payload: unknown = await response.json();
-    return isPlainObject(payload) ? cleanTitle(readString(payload['title'])) : null;
-  } catch {
-    return null;
-  }
+  const meta = await fetchPackageMeta(packageUrl);
+  return cleanTitle(meta?.title);
 }
 
-/** Reads `ocrApplied` from virtual meta.json. Missing/unknown → `null` (next re-scan is OCR). */
+/** Reads `ocrApplied` from package meta.json. Missing/unknown → `null` (next re-scan is OCR). */
 export async function readPackageOcrApplied(packageUrl: string): Promise<PackageOcrApplied> {
-  try {
-    const response = await fetchStorageAware(`${packageUrl}meta.json`);
-    if (!response.ok) {
-      return null;
-    }
-    const payload: unknown = await response.json();
-    if (!isPlainObject(payload)) {
-      return null;
-    }
-    const value = payload['ocrApplied'];
-    if (value === 'tesseract' || value === 'azure') {
-      return value;
-    }
-    return null;
-  } catch {
-    return null;
+  const meta = await fetchPackageMeta(packageUrl);
+  if (meta?.ocrApplied === 'tesseract' || meta?.ocrApplied === 'azure') {
+    return meta.ocrApplied;
   }
+  return null;
 }
 
 /** Parallel meta lookups keyed by content hash (File Sync re-scan labels). */
 export async function loadOcrAppliedByHashes(
   hashes: readonly string[],
-  storageBaseUrl?: string
+  storageBaseUrl?: string,
+  generation?: string,
 ): Promise<Map<string, PackageOcrApplied>> {
-  const base = (storageBaseUrl || getConfiguredStorageBaseUrl() || DEFAULT_STORAGE_BASE_URL).replace(/\/$/, '');
-  const unique = [...new Set(
-    hashes
-      .map((hash) => normalizeSharedDocumentHash(hash))
-      .filter((hash): hash is string => Boolean(hash))
-  )];
+  const byHash = await loadPackageMetasByHashes(hashes, { storageBaseUrl, generation });
   const result = new Map<string, PackageOcrApplied>();
-  await Promise.all(unique.map(async (hash) => {
-    const ocrApplied = await readPackageOcrApplied(buildSharedDocumentPackageUrl(hash, base));
-    result.set(hash, ocrApplied);
-  }));
+  for (const [hash, meta] of byHash) {
+    result.set(
+      hash,
+      meta?.ocrApplied === 'tesseract' || meta?.ocrApplied === 'azure' ? meta.ocrApplied : null,
+    );
+  }
   return result;
 }
 
