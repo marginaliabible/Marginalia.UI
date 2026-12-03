@@ -2448,7 +2448,14 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     return !isCancelled?.();
   }, [expandRightAncestors, flashSelectedRow, waitForChildrenLoaded]);
 
-  const handledRevealRequestIdRef = useRef<number | null>(null);
+  // Mark complete only after a successful reveal so Strict Mode / early cancel can retry,
+  // but never re-run a finished requestId (that was snapping browse back to the file).
+  const completedRevealRequestIdRef = useRef<number | null>(null);
+  const revealLocalItemRef = useRef(revealLocalItem);
+  revealLocalItemRef.current = revealLocalItem;
+  const revealCloudItemRef = useRef(revealCloudItem);
+  revealCloudItemRef.current = revealCloudItem;
+
   // Stable boolean so browse/selection churn does not retrigger locate after it has run.
   const localRevealSelectionsReady = useMemo(() => {
     if (!revealRequest || revealRequest.target.kind !== 'localFolders') {
@@ -2472,17 +2479,15 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     if (!revealRequest || loadingRoots || !hasBootstrappedSelectionsRef.current) {
       return;
     }
-    // A locate must run once per requestId. Re-running on browse/selection updates snaps the
-    // right pane back to the document every time the user tries to navigate away.
-    if (handledRevealRequestIdRef.current === revealRequest.requestId) {
+    if (completedRevealRequestIdRef.current === revealRequest.requestId) {
       return;
     }
 
     let cancelled = false;
     const isCancelled = () => cancelled;
+    const requestId = revealRequest.requestId;
 
     if (revealRequest.target.kind === 'subscription') {
-      handledRevealRequestIdRef.current = revealRequest.requestId;
       setMobilePane('files');
       setIsSubscriptionsExpanded(true);
       setPendingSubscriptionReveal({
@@ -2491,6 +2496,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         documentKey: revealRequest.target.documentKey,
         flash: true,
       });
+      completedRevealRequestIdRef.current = requestId;
       return () => {
         cancelled = true;
       };
@@ -2501,13 +2507,13 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         return;
       }
 
-      handledRevealRequestIdRef.current = revealRequest.requestId;
+      const { machineId, path } = revealRequest.target;
       setIsRevealingLocation(true);
-      void revealLocalItem(
-        revealRequest.target.machineId,
-        revealRequest.target.path,
-        isCancelled
-      ).finally(() => {
+      void revealLocalItemRef.current(machineId, path, isCancelled).then((ok) => {
+        if (!cancelled && ok) {
+          completedRevealRequestIdRef.current = requestId;
+        }
+      }).finally(() => {
         if (!cancelled) {
           setIsRevealingLocation(false);
         }
@@ -2522,13 +2528,16 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       return;
     }
 
-    handledRevealRequestIdRef.current = revealRequest.requestId;
     setIsRevealingLocation(true);
-    void revealCloudItem(
+    void revealCloudItemRef.current(
       revealRequest.target.provider,
       revealRequest.target.itemId,
       isCancelled
-    ).finally(() => {
+    ).then((ok) => {
+      if (!cancelled && ok) {
+        completedRevealRequestIdRef.current = requestId;
+      }
+    }).finally(() => {
       if (!cancelled) {
         setIsRevealingLocation(false);
       }
@@ -2541,8 +2550,6 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
   }, [
     loadingRoots,
     localRevealSelectionsReady,
-    revealCloudItem,
-    revealLocalItem,
     revealRequest,
   ]);
 
