@@ -75,11 +75,13 @@
   box-shadow: 0 0 0 0.15rem color-mix(in srgb, var(--resource-tag-color) 35%, transparent);
 }
 
-.resource-page-link {
+.btn.resource-page-link {
+  text-align: left;
   text-decoration: underline;
+  white-space: normal;
 }
 
-.resource-page-link:hover,
-.resource-page-link:focus-visible {
+.btn.resource-page-link:hover,
+.btn.resource-page-link:focus-visible {
   text-decoration: none;
 }
