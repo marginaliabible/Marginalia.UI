@@ -211,11 +211,32 @@
 }
 
 .verse-grid-column-headers-row,
-.verse-grid-row {
+.verse-grid-row,
+.verse-grid-license-row {
   display: grid;
   grid-template-columns: var(--verse-grid-verse-width) repeat(var(--translation-count, 1), minmax(var(--verse-grid-translation-min-width), 1fr));
   gap: var(--verse-grid-column-gap);
   align-items: start;
+}
+
+.verse-grid-license-row {
+  padding: 0.45rem 0.85rem 0.15rem 0;
+  align-items: start;
+}
+
+.verse-grid-license-cell {
+  font-size: 0.7rem;
+  line-height: 1.25;
+  text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verse-grid-license-cell:hover,
+.verse-grid-license-cell:focus-visible {
+  text-decoration: underline;
 }
 
 .verse-grid-column-headers-row {
@@ -270,11 +291,13 @@
 .verse-grid-shell.is-translation-swipe :is(
   .verse-grid-rows,
   .verse-grid-column-headers-row,
+  .verse-grid-license-row,
   .verse-grid-row,
   .verse-grid-swipe-viewport,
   .verse-grid-swipe-track,
   .verse-text,
-  .verse-grid-column-label
+  .verse-grid-column-label,
+  .verse-grid-license-cell
 ) {
   min-width: 0;
   touch-action: pan-y;
@@ -302,7 +325,7 @@
   align-items: center;
 }
 
-.verse-grid-shell.is-translation-swipe .verse-grid-swipe-track > :is(.verse-text, .verse-grid-column-label) {
+.verse-grid-shell.is-translation-swipe .verse-grid-swipe-track > :is(.verse-text, .verse-grid-column-label, .verse-grid-license-cell) {
   box-sizing: border-box;
   flex: 0 0 var(--verse-swipe-column-width, 100%);
   width: var(--verse-swipe-column-width, 100%);

@@ -16,6 +16,10 @@ import {
   isTranslationChapterLoaded,
   missingVerseNotice,
 } from '../utils/translationAvailability';
+import {
+  formatTranslationLicenseLine,
+  openTranslationLicense,
+} from '../utils/translationLicense';
 
 type VerseSelectionMode = 'single' | 'toggle' | 'range' | 'mobile-range' | 'mobile-anchor';
 
@@ -25,6 +29,7 @@ interface VerseDisplayProps {
   verseMarkupSettings: VerseMarkupSettings;
   translationOrder: string[];
   translationLabels: Record<string, string>;
+  translationLicenseById?: Record<string, { license?: string; licenseUrl?: string }>;
   selectedTranslationId: string;
   books: BibleBook[];
   availableChapters: BibleChapter[];
@@ -65,6 +70,7 @@ const VerseDisplay: React.FC<VerseDisplayProps> = ({
   verseMarkupSettings,
   translationOrder,
   translationLabels,
+  translationLicenseById = {},
   selectedTranslationId,
   books,
   availableChapters,
@@ -795,6 +801,46 @@ const VerseDisplay: React.FC<VerseDisplayProps> = ({
           </div>
         ))}
       </div>
+      {renderedTranslationIds.length > 0 ? (
+        <div className="verse-grid-license-row" aria-label="Translation licenses">
+          <span className="verse-grid-verse-label" aria-hidden="true" />
+          {swipeEnabled ? (
+            <div className="verse-grid-swipe-viewport">
+              <div className="verse-grid-swipe-track">
+                {renderedTranslationIds.map((translationId) => {
+                  const meta = translationLicenseById[translationId];
+                  return (
+                    <button
+                      key={translationId}
+                      type="button"
+                      className="btn btn-link verse-grid-license-cell p-0 text-start text-body-secondary"
+                      title={formatTranslationLicenseLine(translationId, meta)}
+                      onClick={() => openTranslationLicense(meta)}
+                    >
+                      {formatTranslationLicenseLine(translationId, meta)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            renderedTranslationIds.map((translationId) => {
+              const meta = translationLicenseById[translationId];
+              return (
+                <button
+                  key={translationId}
+                  type="button"
+                  className="btn btn-link verse-grid-license-cell p-0 text-start text-body-secondary"
+                  title={formatTranslationLicenseLine(translationId, meta)}
+                  onClick={() => openTranslationLicense(meta)}
+                >
+                  {formatTranslationLicenseLine(translationId, meta)}
+                </button>
+              );
+            })
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };

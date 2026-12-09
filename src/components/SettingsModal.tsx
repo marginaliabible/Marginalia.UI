@@ -1,8 +1,10 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { getAppGitSha, getAppVersion } from '../services/appBuildIdentity';
 import { getReleaseTagUrl, isBetaAppVersion } from '../services/appBuildIdentityFormat';
 import { useHelpTour } from '../help/HelpTourContext';
+import { registerHelpArticleDialogDismisser } from '../help/openHelpArticle';
 import LanguageTagSelector from './LanguageTagSelector';
+import LegalSettingsLinks from './LegalSettingsLinks';
 
 interface SettingsModalProps {
   theme: string;
@@ -39,6 +41,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const releaseTagUrl = getReleaseTagUrl(appVersion);
   const showCopySha = isBetaAppVersion(appVersion);
   const [versionCopied, setVersionCopied] = useState(false);
+
+  useEffect(
+    () => registerHelpArticleDialogDismisser(closeSettingsModal),
+    [closeSettingsModal]
+  );
 
   const copyVersionIdentity = useCallback(async () => {
     const text = appGitSha || appVersion;
@@ -229,6 +236,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="modal-footer d-flex align-items-center gap-2">
             <div className="me-auto d-flex align-items-center gap-3 flex-wrap">
               {settingsFooter}
+              <LegalSettingsLinks />
               <span
                 className="text-body-secondary small font-monospace d-inline-flex align-items-center gap-1"
                 data-help="settings-version"

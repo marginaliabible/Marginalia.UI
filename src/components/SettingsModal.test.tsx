@@ -84,4 +84,13 @@ describe('SettingsModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show me how: Settings', hidden: true }));
     expect(startTour).toHaveBeenCalledWith('open-settings');
   });
+
+  it('shows Terms, Privacy, and Notices links in the footer', () => {
+    renderModal();
+
+    expect(screen.getByRole('button', { name: 'Terms', hidden: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy', hidden: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Notices', hidden: true })).toBeTruthy();
+  });
 });
+

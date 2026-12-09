@@ -9,6 +9,10 @@ import { versesFromContext } from '../utils/selectedVerseContext';
 import { markupFlagsFromBible } from '../utils/verseMarkup';
 import { missingVerseLabel, missingVerseNotice } from '../utils/translationAvailability';
 import { VerseReferenceLabel, VerseTextList } from './VersePreview';
+import {
+  formatTranslationLicenseLine,
+  openTranslationLicense,
+} from '../utils/translationLicense';
 
 interface TranslationsPanelProps {
   tab: PanelTab;
@@ -317,6 +321,34 @@ const TranslationsPanel: React.FC<TranslationsPanelProps> = ({
             )}
           </div>
         </div>
+
+        {(() => {
+          const unstarred = translationRecords.filter((record) => !record.starred);
+          if (unstarred.length === 0) {
+            return null;
+          }
+          return (
+            <div
+              className="translations-panel-licenses border-top pt-2 mt-1"
+              aria-label="Translation licenses"
+            >
+              {unstarred.map((record) => {
+                const meta = translationMetadataById.get(record.id);
+                return (
+                  <button
+                    key={record.id}
+                    type="button"
+                    className="btn btn-link btn-sm p-0 d-block text-start text-body-secondary text-decoration-none"
+                    title={formatTranslationLicenseLine(record.id, meta)}
+                    onClick={() => openTranslationLicense(meta)}
+                  >
+                    {formatTranslationLicenseLine(record.id, meta)}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
 
       </div>
     </div>

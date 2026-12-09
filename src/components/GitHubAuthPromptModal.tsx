@@ -1,3 +1,9 @@
+import {
+  LEGAL_ARTICLE_PRIVACY,
+  LEGAL_ARTICLE_TERMS,
+  openLegalArticle,
+} from '../help/legalArticles';
+
 interface GitHubAuthPromptModalProps {
   isOpen: boolean;
   title?: string;
@@ -47,6 +53,25 @@ const GitHubAuthPromptModal: React.FC<GitHubAuthPromptModalProps> = ({
               {contextMessage && (
                 <p className="small text-body-secondary mb-0">{contextMessage}</p>
               )}
+              <p className="small text-body-secondary mb-0">
+                This connection is also subject to our{' '}
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm p-0 align-baseline"
+                  onClick={() => openLegalArticle(LEGAL_ARTICLE_TERMS)}
+                >
+                  Terms of Use
+                </button>
+                {' '}and{' '}
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm p-0 align-baseline"
+                  onClick={() => openLegalArticle(LEGAL_ARTICLE_PRIVACY)}
+                >
+                  Privacy Policy
+                </button>
+                .
+              </p>
               {errorMessage && (
                 <div className="alert alert-danger py-2 px-3 mb-0" role="alert">
                   {errorMessage}

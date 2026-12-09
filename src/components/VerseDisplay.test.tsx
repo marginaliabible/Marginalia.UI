@@ -109,6 +109,21 @@ describe('VerseDisplay missing translation copy', () => {
     expect(missingCell?.getAttribute('title')).toBe(VERSE_NOT_AVAILABLE);
     expect(screen.queryByText(TRANSLATION_NOT_YET_LOADED)).toBeNull();
   });
+
+  it('shows license lines for visible starred translations', () => {
+    renderVerseDisplay(
+      { KJV: kjvChapter, ASV: asvChapter },
+      {
+        translationLicenseById: {
+          KJV: { license: 'Public Domain' },
+          ASV: { license: 'Public Domain' },
+        },
+      },
+    );
+
+    expect(screen.getByRole('button', { name: 'KJV · Public Domain' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'ASV · Public Domain' })).toBeTruthy();
+  });
 });
 
 const asvChapter: BibleChapter = {

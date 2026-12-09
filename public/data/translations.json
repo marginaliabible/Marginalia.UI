@@ -1,305 +1,355 @@
 {
-  "modifiedOn": "2026-11-16T21:32:49.383Z",
+  "modifiedOn": "2026-12-08T14:15:50.069Z",
   "translations": [
     {
       "id": "CSlElizabeth",
       "label": "1757 Church Slavonic Elizabeth Bible",
       "language": "cu",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CSlElizabeth.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CSlElizabeth.json",
+      "license": "Public Domain"
     },
     {
       "id": "BurJudson",
       "label": "1835 Judson Burmese Bible",
       "language": "my",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BurJudson.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BurJudson.json",
+      "license": "Public Domain"
     },
     {
       "id": "Noyes",
       "label": "1869 Noyes Translation",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Noyes.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Noyes.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerGruenewald",
       "label": "1924 Grünewaldbibel",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerGruenewald.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerGruenewald.json",
+      "license": "Public Domain"
     },
     {
       "id": "BBE",
       "label": "1949/1964 Bible in Basic English",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BBE.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BBE.json",
+      "license": "Public Domain"
     },
     {
       "id": "ACV",
       "label": "A Conservative Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ACV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ACV.json",
+      "license": "Public Domain"
     },
     {
       "id": "SloChraska",
       "label": "ACV: A Conservative Version",
       "language": "sl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloChraska.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloChraska.json",
+      "license": "Public Domain"
     },
     {
       "id": "Alb",
       "label": "Albanian Bible",
       "language": "sq",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Alb.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Alb.json",
+      "license": "Public Domain"
     },
     {
       "id": "aleppo",
       "label": "Aleppo Codex",
       "language": "hbo",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/aleppo.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/aleppo.json",
+      "license": "Public Domain"
     },
     {
       "id": "almeida",
       "label": "Almeida Atualizada",
       "language": "pt",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/almeida.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/almeida.json",
+      "license": "GPL"
     },
     {
       "id": "AKJV",
       "label": "American King James Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/AKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/AKJV.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "ASV",
       "label": "American Standard Version (1901)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ASV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ASV.json",
+      "license": "Public Domain"
     },
     {
       "id": "Mg1865",
       "label": "Baiboly Malagasy (1865)",
       "language": "mg",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Mg1865.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Mg1865.json",
+      "license": "Public Domain"
     },
     {
       "id": "basque",
       "label": "Basque Navarro-Labourdin NT",
       "language": "eu",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/basque.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/basque.json",
+      "license": "Public Domain"
     },
     {
       "id": "BSB",
       "label": "Berean Standard Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BSB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BSB.json",
+      "license": "CC0"
     },
     {
       "id": "Norsk",
       "label": "Bibelen på Norsk (1930)",
       "language": "nb",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Norsk.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Norsk.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreBDM1744",
       "label": "Bible David Martin (1744)",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreBDM1744.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreBDM1744.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreJND",
       "label": "Bible J.N. Darby in French",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreJND.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreJND.json",
+      "license": "Public Domain"
     },
     {
       "id": "FrePGR",
       "label": "Bible Perret-Gentil et Rilliet",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FrePGR.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FrePGR.json",
+      "license": "Public Domain"
     },
     {
       "id": "PorBLivre",
       "label": "Bíblia Livre",
       "language": "pt",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorBLivre.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorBLivre.json",
+      "license": "Creative Commons Attribution 3.0 Brazil"
     },
     {
       "id": "PorBLivreTR",
       "label": "Bíblia Livre - Textus Receptus",
       "language": "pt",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorBLivreTR.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorBLivreTR.json",
+      "license": "Creative Commons Attribution 3.0 Brazil"
     },
     {
       "id": "PorNVA",
       "label": "Bíblia Nova Versão de Acesso Livre",
       "language": "pt",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorNVA.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PorNVA.json",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "SpaPlatense",
       "label": "Biblia Platense (Straubinger)",
       "language": "es",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaPlatense.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaPlatense.json",
+      "license": "Public Domain"
     },
     {
       "id": "Wulfila",
       "label": "Bishop Wulfila Gothic Bible",
       "language": "got",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Wulfila.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Wulfila.json",
+      "license": "Public Domain"
     },
     {
       "id": "CPDV",
       "label": "Catholic Public Domain Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CPDV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CPDV.json",
+      "license": "Public Domain"
     },
     {
       "id": "CebPinadayag",
       "label": "Cebuano Pinadayag",
       "language": "ceb",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CebPinadayag.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CebPinadayag.json",
+      "license": "Public Domain"
     },
     {
       "id": "chamorro",
       "label": "Chamorro (Psalms, Gospels, Acts)",
       "language": "ch",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/chamorro.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/chamorro.json",
+      "license": "Copyrighted; freely distributable"
     },
     {
       "id": "Che1860",
       "label": "Cherokee New Testament (1860) with Sequoyah transliterated forms",
       "language": "chr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Che1860.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Che1860.json",
+      "license": "Public Domain"
     },
     {
       "id": "cus",
       "label": "Chinese Union Version (Simplified)",
       "language": "zh-Hans",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/cus.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/cus.json",
+      "license": "Public Domain"
     },
     {
       "id": "VulgClementine",
       "label": "Clementine Vulgate",
       "language": "la",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgClementine.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgClementine.json",
+      "license": "Public Domain"
     },
     {
       "id": "coptic",
       "label": "Coptic New Testament",
       "language": "cop",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/coptic.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/coptic.json",
+      "license": "Public Domain"
     },
     {
       "id": "croatia",
       "label": "Croatian Bible",
       "language": "hr",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/croatia.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/croatia.json",
+      "license": "Public Domain"
     },
     {
       "id": "CzeBKR",
       "label": "Czech Bible Kralicka",
       "language": "cs",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CzeBKR.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CzeBKR.json",
+      "license": "Public Domain"
     },
     {
       "id": "CzeCSP",
       "label": "Czech Český studijní překlad",
       "language": "cs",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CzeCSP.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CzeCSP.json",
+      "license": "CC BY-NC-ND 4.0"
     },
     {
       "id": "danish1819",
       "label": "Danish New Testament from 1819 with original orthography",
       "language": "da",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/danish1819.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/danish1819.json",
+      "license": "Public Domain"
     },
     {
       "id": "DaOT1871NT1907",
       "label": "Danish OT1871 + NT1907 with original orthography",
       "language": "da",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DaOT1871NT1907.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DaOT1871NT1907.json",
+      "license": "Public Domain"
     },
     {
       "id": "danish",
       "label": "Danish OT1931 + NT1907 with original orthography",
       "language": "da",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/danish.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/danish.json",
+      "license": "Public Domain"
     },
     {
       "id": "Darby",
       "label": "Darby Bible (1889)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Darby.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Darby.json",
+      "license": "Public Domain"
     },
     {
       "id": "DutSVVA",
       "label": "De ganse Heilige Schrift bevattende al de kanonieke boeken van het Oude en Nieuwe Testament, met de apocriefe (deuterocanonieke) boeken",
       "language": "nl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DutSVVA.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DutSVVA.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerBoLut",
       "label": "Deutsch Bolsingerߴs Luther 1545 Bibel (moderne Rechtschreibung)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerBoLut.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerBoLut.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerTextbibel",
       "label": "Deutsch Textbibel (1906)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerTextbibel.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerTextbibel.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerZurcher",
       "label": "Deutsche Zürcher Bibel von 1931.",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerZurcher.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerZurcher.json",
+      "license": "Public Domain"
     },
     {
       "id": "DRC",
       "label": "Douay-Rheims Bible, Challoner Revision",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DRC.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DRC.json",
+      "license": "Public Domain"
     },
     {
       "id": "statenvertaling",
       "label": "Dutch Statenvertaling",
       "language": "nl",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/statenvertaling.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/statenvertaling.json",
+      "license": "Public Domain"
     },
     {
       "id": "DutSVV",
       "label": "Dutch Statenvertaling Bijbel",
       "language": "nl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DutSVV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/DutSVV.json",
+      "license": "Public Domain"
     },
     {
       "id": "easternarmenian",
       "label": "Eastern Armenian (Genesis, Exodus, Gospels)",
       "language": "hy",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/easternarmenian.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/easternarmenian.json",
+      "license": "Public Domain"
     },
     {
       "id": "ArmEastern",
       "label": "Eastern Armenian Bible",
       "language": "hy",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ArmEastern.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ArmEastern.json",
+      "license": "Public Domain"
     },
     {
       "id": "calo",
       "label": "El Evangelio segun S. Lucas, traducido al Romaní, ó dialecto de los Gitanos de España",
       "language": "rmq",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/calo.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/calo.json",
+      "license": "Public Domain"
     },
     {
       "id": "Jubilee2000",
       "label": "English Jubilee 2000 Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Jubilee2000.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Jubilee2000.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "Esperanto",
       "label": "Esperanto Londona Biblio",
       "language": "eo",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Esperanto.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Esperanto.json",
+      "license": "Public Domain"
     },
     {
       "id": "Est",
@@ -311,235 +361,275 @@
       "id": "finnish1776",
       "label": "Finnish Bible (1776)",
       "language": "fi",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/finnish1776.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/finnish1776.json",
+      "license": "Public Domain"
     },
     {
       "id": "FinBiblia",
       "label": "Finnish Biblia (1776)",
       "language": "fi",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinBiblia.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinBiblia.json",
+      "license": "Public Domain"
     },
     {
       "id": "FinPR",
       "label": "Finnish Pyhä Raamattu (1933/1938)",
       "language": "fi",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinPR.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinPR.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreBBB",
       "label": "French Bible Bovet Bonnet (1900)",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreBBB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreBBB.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "Geneva1599",
       "label": "Geneva Bible (1599)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Geneva1599.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Geneva1599.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerAlbrecht",
       "label": "German Albrecht Neues Testament und Psalmen",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerAlbrecht.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerAlbrecht.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerElb1905",
       "label": "German Darby Unrevidierte Elberfelder (1905)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerElb1905.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerElb1905.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerElb1871",
       "label": "German Elberfelder (1871) (sogenannt)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerElb1871.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerElb1871.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerTafel",
       "label": "German Tafelbibel (1911)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerTafel.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerTafel.json",
+      "license": "Public Domain"
     },
     {
       "id": "giovanni",
       "label": "Giovanni Diodati Bible (1649)",
       "language": "it",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/giovanni.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/giovanni.json",
+      "license": "Public Domain"
     },
     {
       "id": "LITV",
       "label": "Green's Literal Translation",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LITV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LITV.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "Haitian",
       "label": "Haitian Creole Bible",
       "language": "ht",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Haitian.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Haitian.json",
+      "license": "Public Domain"
     },
     {
       "id": "KorHKJV",
       "label": "Hangul King James Version",
       "language": "ko",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KorHKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KorHKJV.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "Anderson",
       "label": "Henry Tompkins Anderson’s 1864 New Testament",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Anderson.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Anderson.json",
+      "license": "Public Domain"
     },
     {
       "id": "vlsJoNT",
       "label": "Het Nieuwe Testament by Nicolaas De Jonge",
       "language": "vls",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/vlsJoNT.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/vlsJoNT.json",
+      "license": "Public Domain"
     },
     {
       "id": "CroSaric",
       "label": "Hrvatska Biblija Ivana Šarića",
       "language": "hr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CroSaric.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CroSaric.json",
+      "license": "Public Domain"
     },
     {
       "id": "JapDenmo",
       "label": "Japanese Denmo 電網聖書",
       "language": "ja",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapDenmo.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapDenmo.json",
+      "license": "Public Domain"
     },
     {
       "id": "JapKougo",
       "label": "Japanese Kougo-yaku 口語訳「聖書」(1954/1955年版)",
       "language": "ja",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapKougo.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapKougo.json",
+      "license": "Public Domain"
     },
     {
       "id": "japraguet",
       "label": "Japanese Raguet-yaku ラゲ訳「我主イエズスキリストの新約聖書」(1910年版)",
       "language": "ja",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/japraguet.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/japraguet.json",
+      "license": "Public Domain"
     },
     {
       "id": "JPS",
       "label": "Jewish Publication Society Old Testament",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JPS.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JPS.json",
+      "license": "Public Domain"
     },
     {
       "id": "Wycliffe",
       "label": "John Wycliffe Bible (c.1395)",
       "language": "enm",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Wycliffe.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Wycliffe.json",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "KJV",
       "label": "King James Version (1769)",
       "language": "en",
-      "address": "bibles/KJV.json"
+      "address": "bibles/KJV.json",
+      "license": "Public Domain",
+      "copyright": "King James Version (1769); public domain in the United States"
     },
     {
       "id": "TpiKJPB",
       "label": "King Jems Pisin Baibel",
       "language": "tpi",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TpiKJPB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TpiKJPB.json",
+      "license": "CC BY-NC-ND 4.0"
     },
     {
       "id": "Viet",
       "label": "Kinh Thánh Tiếng Việt (1934)",
       "language": "vi",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Viet.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Viet.json",
+      "license": "Public Domain"
     },
     {
       "id": "sml_BL_2008",
       "label": "Kitab Awal-Jaman maka Kitab Injil",
       "language": "sml",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/sml_BL_2008.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/sml_BL_2008.json",
+      "license": "Creative Commons: by-nd 3.0"
     },
     {
       "id": "KLV",
       "label": "Klingon Language Version of the World English Bible",
       "language": "tlh",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KLV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KLV.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreCrampon",
       "label": "La Bible Augustin Crampon 1923",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreCrampon.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreCrampon.json",
+      "license": "Public Domain"
     },
     {
       "id": "SpaRV1865",
       "label": "La Santa Biblia Reina-Valera (1865) con arreglos ortográficos",
       "language": "es",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaRV1865.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaRV1865.json",
+      "license": "Public Domain"
     },
     {
       "id": "SpaRV",
       "label": "La Santa Biblia Reina-Valera (1909)",
       "language": "es",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaRV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SpaRV.json",
+      "license": "Public Domain"
     },
     {
       "id": "Vulgate",
       "label": "Latin Vulgate",
       "language": "la",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Vulgate.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Vulgate.json",
+      "license": "Public Domain"
     },
     {
       "id": "LvGluck8",
       "label": "Latvian Glück 8th edition",
       "language": "lv",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LvGluck8.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LvGluck8.json",
+      "license": "Public Domain"
     },
     {
       "id": "latvian",
       "label": "Latvian New Testament",
       "language": "lv",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/latvian.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/latvian.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreGeneve1669",
       "label": "Le Nouveau Testament de la Bible de Genève de 1669",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreGeneve1669.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreGeneve1669.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreStapfer1889",
       "label": "Le Nouveau Testament traduction de Stapfer - 1889",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreStapfer1889.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreStapfer1889.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreOltramare1874",
       "label": "Le Nouveau Testament Version Oltramare 1874",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreOltramare1874.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreOltramare1874.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreSynodale1921",
       "label": "Le Nouveau Testament Version Synodale 1921 et le livre des Psaumes",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreSynodale1921.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreSynodale1921.json",
+      "license": "Public Domain"
     },
     {
       "id": "ls1910",
       "label": "Louis Segond (1910)",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ls1910.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ls1910.json",
+      "license": "Public Domain"
     },
     {
       "id": "luther1545",
       "label": "Luther (1545)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/luther1545.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/luther1545.json",
+      "license": "Public Domain"
     },
     {
       "id": "ManxGaelic",
       "label": "Manx Gaelic Scripture Portions",
       "language": "gv",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ManxGaelic.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ManxGaelic.json",
+      "license": "Public Domain"
     },
     {
       "id": "Maori",
@@ -551,7 +641,8 @@
       "id": "GerMenge",
       "label": "Menge-Bibel (1939)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerMenge.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerMenge.json",
+      "license": "Public Domain"
     },
     {
       "id": "HebModern",
@@ -563,451 +654,526 @@
       "id": "ndebele",
       "label": "Ndebele Bible",
       "language": "nd",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ndebele.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ndebele.json",
+      "license": "GFDL"
     },
     {
       "id": "GreVamvas",
       "label": "Neophytos Vamvas's translation of the Holy Bible into modern Greek (1850)",
       "language": "el",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GreVamvas.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GreVamvas.json",
+      "license": "Public Domain"
     },
     {
       "id": "NHEB",
       "label": "New Heart English Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEB.json",
+      "license": "Unknown"
     },
     {
       "id": "NHEBJE",
       "label": "New Heart English Bible: Jehovah Edition",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEBJE.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEBJE.json",
+      "license": "Public Domain"
     },
     {
       "id": "NHEBME",
       "label": "New Heart English Bible: Messianic Edition",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEBME.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NHEBME.json",
+      "license": "Public Domain"
     },
     {
       "id": "SloStritar",
       "label": "Novi testament in Psalmi Davidovi Josipa Stritarja (1882)",
       "language": "sl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloStritar.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloStritar.json",
+      "license": "Public Domain"
     },
     {
       "id": "textusreceptus",
       "label": "NT Textus Receptus (1550 1894)",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/textusreceptus.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/textusreceptus.json",
+      "license": "CC BY-NC-SA 4.0"
     },
     {
       "id": "tischendorf",
       "label": "NT Tischendorf 8th Ed",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/tischendorf.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/tischendorf.json",
+      "license": "Public Domain"
     },
     {
       "id": "westcotthort",
       "label": "NT Westcott Hort UBS4 variants",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/westcotthort.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/westcotthort.json",
+      "license": "CC BY-NC-SA 4.0"
     },
     {
       "id": "GerOffBiSt",
       "label": "Offene Bibel - Studienfassung",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerOffBiSt.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerOffBiSt.json",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "SloOjacano",
       "label": "Ojačano Sveto pismo (Ps + Gal)",
       "language": "sl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloOjacano.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloOjacano.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "PohnOld",
       "label": "Old Public Domain Pohnpeian Bible",
       "language": "pon",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PohnOld.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PohnOld.json",
+      "license": "Public Domain"
     },
     {
       "id": "OEB",
       "label": "Open English Bible (US Spelling)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/OEB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/OEB.json",
+      "license": "CC0"
     },
     {
       "id": "NlCanisius1939",
       "label": "Petrus Canisius Translation",
       "language": "nl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NlCanisius1939.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NlCanisius1939.json",
+      "license": "Public Domain"
     },
     {
       "id": "TagAngBiblia",
       "label": "Philippine Bible Society (1905)",
       "language": "tl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TagAngBiblia.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TagAngBiblia.json",
+      "license": "Public Domain"
     },
     {
       "id": "PolGdanska",
       "label": "Polish Biblia Gdanska (1881)",
       "language": "pl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PolGdanska.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PolGdanska.json",
+      "license": "Public Domain"
     },
     {
       "id": "potawatomi",
       "label": "Potawatomi (Matthew Acts) (Lykins 1844)",
       "language": "pot",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/potawatomi.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/potawatomi.json",
+      "license": "Public Domain"
     },
     {
       "id": "pyharaamattu1933",
       "label": "Pyha Raamattu (1933 1938)",
       "language": "fi",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/pyharaamattu1933.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/pyharaamattu1933.json",
+      "license": "Public Domain"
     },
     {
       "id": "FinSTLK2017",
       "label": "Pyhä Raamattu (STLK 2017)",
       "language": "fi",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinSTLK2017.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FinSTLK2017.json",
+      "license": "CC BY-NC-ND 4.0"
     },
     {
       "id": "RNKJV",
       "label": "Restored Name King James Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RNKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RNKJV.json",
+      "license": "Public Domain"
     },
     {
       "id": "HunKar",
       "label": "Revideált Károli Biblia 1908",
       "language": "hu",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/HunKar.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/HunKar.json",
+      "license": "Public Domain"
     },
     {
       "id": "RLT",
       "label": "Revised Literal Translation (2018) of the King James Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RLT.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RLT.json",
+      "license": "GPL"
     },
     {
       "id": "RWebster",
       "label": "Revised Webster Version (1833)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RWebster.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RWebster.json",
+      "license": "Public Domain"
     },
     {
       "id": "riveduta",
       "label": "Riveduta Bible (1927)",
       "language": "it",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/riveduta.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/riveduta.json",
+      "license": "Public Domain"
     },
     {
       "id": "CopSahBible2",
       "label": "Sahidic Bible 2",
       "language": "cop-sa",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CopSahBible2.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/CopSahBible2.json",
+      "license": "Creative Commons: by-sa"
     },
     {
       "id": "sahidic",
       "label": "Sahidic Coptic NT",
       "language": "cop",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/sahidic.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/sahidic.json",
+      "license": "Public Domain"
     },
     {
       "id": "SP",
       "label": "Samaritan Pentateuch",
       "language": "hbo",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SP.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SP.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "Mal1910",
       "label": "Sathyavedapusthakam (Malayalam Bible)",
       "language": "ml",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Mal1910.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Mal1910.json",
+      "license": "Public Domain"
     },
     {
       "id": "GerSch",
       "label": "Schlachter Bibel (1951)",
       "language": "de",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerSch.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/GerSch.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "gaelic",
       "label": "Scots Gaelic (Gospel of Mark)",
       "language": "gd",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/gaelic.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/gaelic.json",
+      "license": "Public Domain"
     },
     {
       "id": "SrKDEkavski",
       "label": "Serbian Bible Daničić-Karadžić Ekavski",
       "language": "sr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SrKDEkavski.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SrKDEkavski.json",
+      "license": "Public Domain"
     },
     {
       "id": "SrKDIjekav",
       "label": "Serbian Bible Daničić-Karadžić Ijekavski",
       "language": "sr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SrKDIjekav.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SrKDIjekav.json",
+      "license": "Public Domain"
     },
     {
       "id": "shona",
       "label": "Shona Bible",
       "language": "sn",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/shona.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/shona.json",
+      "license": "GFDL"
     },
     {
       "id": "SloKJV",
       "label": "Slovenian translation of Holy Bible King James Version (1769)",
       "language": "sl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SloKJV.json",
+      "license": "CC BY-NC-ND 4.0"
     },
     {
       "id": "arabicsv",
       "label": "Smith and Van Dyck Arabic Bible (1865)",
       "language": "ar",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/arabicsv.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/arabicsv.json",
+      "license": "Public Domain"
     },
     {
       "id": "StatResGNT",
       "label": "Statistical Restoration Greek New Testament",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/StatResGNT.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/StatResGNT.json",
+      "license": "CC BY 4.0"
     },
     {
       "id": "NorSMB",
       "label": "Studentmållagsbibelen frå 1921",
       "language": "nn",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NorSMB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/NorSMB.json",
+      "license": "Public Domain"
     },
     {
       "id": "SweKarlXII",
       "label": "Svenska Karl XII:s Bibel (1703)",
       "language": "sv",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SweKarlXII.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SweKarlXII.json",
+      "license": "Public Domain"
     },
     {
       "id": "SweKarlXII1873",
       "label": "Svenska Karl XII:s Bibel (1873)",
       "language": "sv",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SweKarlXII1873.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/SweKarlXII1873.json",
+      "license": "Public Domain"
     },
     {
       "id": "swahili",
       "label": "Swahili Bible",
       "language": "sw",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/swahili.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/swahili.json",
+      "license": "Public Domain"
     },
     {
       "id": "Swe1917",
       "label": "Swedish Bible (1917)",
       "language": "sv",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Swe1917.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Swe1917.json",
+      "license": "Public Domain"
     },
     {
       "id": "swedish",
       "label": "Swedish Bible (1917)",
       "language": "sv",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/swedish.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/swedish.json",
+      "license": "Public Domain"
     },
     {
       "id": "Peshitta",
       "label": "Syriac Peshitta",
       "language": "syr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Peshitta.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Peshitta.json",
+      "license": "Public Domain"
     },
     {
       "id": "Tausug",
       "label": "Tausug Kitab Injil",
       "language": "tsg",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Tausug.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Tausug.json",
+      "license": "Creative Commons: by-nd 3.0"
     },
     {
       "id": "TR",
       "label": "Textus Receptus (1550/1894)",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TR.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/TR.json",
+      "license": "CC BY-NC-SA 4.0"
     },
     {
       "id": "ThaiKJV",
       "label": "Thai King James Version",
       "language": "th",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ThaiKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ThaiKJV.json",
+      "license": "Copyrighted; Free distribution"
     },
     {
       "id": "Rotherham",
       "label": "The Emphasised Bible by J. B. Rotherham",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Rotherham.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Rotherham.json",
+      "license": "Public Domain"
     },
     {
       "id": "BeaMRK",
       "label": "The Gospel of Mark in Beaver (Danezaa)",
       "language": "bea",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BeaMRK.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/BeaMRK.json",
+      "license": "Public Domain"
     },
     {
       "id": "LEB",
       "label": "The Lexham English Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LEB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/LEB.json",
+      "license": "Unknown"
     },
     {
       "id": "Byz",
       "label": "The New Testament in the Original Greek: Byzantine Textform 2013",
       "language": "grc",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Byz.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Byz.json",
+      "license": "CC BY-NC-SA 4.0"
     },
     {
       "id": "RusMakarij",
       "label": "The Pentateuch of Moses in Russian",
       "language": "ru",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RusMakarij.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RusMakarij.json",
+      "license": "Public Domain"
     },
     {
       "id": "Haweis",
       "label": "Thomas Haweis 1795 New Testament",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Haweis.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Haweis.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreLXX",
       "label": "Traduction de la LXX par P. GIGUET et autres traducteurs, 1872.",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreLXX.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreLXX.json",
+      "license": "Public Domain"
     },
     {
       "id": "FreLXXGiguet",
       "label": "Traduction de la LXX par Pierre GIGUET et autres traducteurs, 1872.",
       "language": "fr",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreLXXGiguet.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/FreLXXGiguet.json",
+      "license": "Public Domain"
     },
     {
       "id": "Twenty",
       "label": "Twentieth Century New Testament",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Twenty.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Twenty.json",
+      "license": "Public Domain"
     },
     {
       "id": "ukranian",
       "label": "Ukrainian NT (P. Kulish 1871)",
       "language": "uk",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ukranian.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/ukranian.json",
+      "license": "Public Domain"
     },
     {
       "id": "PolUGdanska",
       "label": "Updated Gdańsk Bible",
       "language": "pl",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PolUGdanska.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/PolUGdanska.json",
+      "license": "Non-commercial distribution"
     },
     {
       "id": "UKJV",
       "label": "Updated King James Version",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/UKJV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/UKJV.json",
+      "license": "Public Domain"
     },
     {
       "id": "VulgHetzenauer",
       "label": "Vulgata Clementina, Hetzenauer editore",
       "language": "la",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgHetzenauer.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgHetzenauer.json",
+      "license": "Public Domain"
     },
     {
       "id": "VulgSistine",
       "label": "Vulgata Sistina",
       "language": "la",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgSistine.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/VulgSistine.json",
+      "license": "Public Domain"
     },
     {
       "id": "Webster",
       "label": "Webster Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Webster.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Webster.json",
+      "license": "Public Domain"
     },
     {
       "id": "westernarmenian",
       "label": "Western Armenian NT",
       "language": "hy",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/westernarmenian.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/westernarmenian.json",
+      "license": "Public Domain"
     },
     {
       "id": "WLC",
       "label": "Westminster Leningrad Codex",
       "language": "hbo",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/WLC.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/WLC.json",
+      "license": "Public Domain"
     },
     {
       "id": "weymouth",
       "label": "Weymouth NT",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/weymouth.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/weymouth.json",
+      "license": "Public Domain"
     },
     {
       "id": "Tyndale",
       "label": "William Tyndale Bible (1525/1530)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Tyndale.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/Tyndale.json",
+      "license": "Public Domain"
     },
     {
       "id": "web",
       "label": "World English Bible",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/web.json"
+      "address": "https://raw.githubusercontent.com/grinn/Marginalia.Translations/main/licensed/GitBible/web.json",
+      "license": "Public Domain"
     },
     {
       "id": "YLT",
       "label": "Young's Literal Translation (1898)",
       "language": "en",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/YLT.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/YLT.json",
+      "license": "Public Domain"
     },
     {
       "id": "RusSynodal",
       "label": "Синодального Перевода Библии",
       "language": "ru",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RusSynodal.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/RusSynodal.json",
+      "license": "Public Domain"
     },
     {
       "id": "UkrOgienko",
       "label": "Українська Біблія. Переклад Івана Огієнка.",
       "language": "uk",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/UkrOgienko.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/UkrOgienko.json",
+      "license": "Public Domain"
     },
     {
       "id": "MapM",
       "label": "מקרא על פי המסורה (Miqra `al pi ha-Mesorah)",
       "language": "hbo",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/MapM.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/MapM.json",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "KorRV",
       "label": "개역성경",
       "language": "ko",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KorRV.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/KorRV.json",
+      "license": "Public Domain"
     },
     {
       "id": "ChiUn",
       "label": "和合本 (繁體字)",
       "language": "zh-hant",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiUn.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiUn.json",
+      "license": "Public Domain"
     },
     {
       "id": "ChiSB",
       "label": "思高本 (Sīgāo Běn), 聖經：思高聖經學會譯釋",
       "language": "zh-hant",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiSB.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiSB.json",
+      "license": "Public Domain"
     },
     {
       "id": "JapBungo",
       "label": "明治元訳「舊約聖書」(1953年版) 大正改訳「新約聖書",
       "language": "ja",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapBungo.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/JapBungo.json",
+      "license": "Public Domain"
     },
     {
       "id": "ChiUnL",
       "label": "聖經 (文理和合)",
       "language": "lzh",
-      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiUnL.json"
+      "address": "https://raw.githubusercontent.com/grinn/scrollmapper_bible_databases/master/formats/json/ChiUnL.json",
+      "license": "Public Domain"
     }
   ],
   "extraLanguages": [

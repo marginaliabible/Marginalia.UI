@@ -149,6 +149,9 @@ interface TranslationSettingsEntry {
   documentManifestAddress?: string;
   referencesAddress?: string;
   modifiedOn?: string;
+  license?: string;
+  licenseUrl?: string;
+  copyright?: string;
 }
 
 interface SettingsEntryWithSource {
@@ -201,7 +204,9 @@ const DEFAULT_LOCAL_TRANSLATION: BibleTranslationMeta = {
   isLocal: true,
   repositoryType: 'local',
   artifactType: 'translation',
-  language: 'en'
+  language: 'en',
+  license: 'Public Domain',
+  copyright: 'King James Version (1769); public domain in the United States',
 };
 
 const BOOK_CANONICAL_BY_ALIAS = buildBookCanonicalAliasMap();
@@ -1069,6 +1074,9 @@ class BibleService {
       const source = this.normalizeSource(entry, id, settingsUrl);
       const isLocal = this.isLocalSource(source);
       const artifactType = normalizeArtifactType(entry.artifactType);
+      const license = readString(entry.license) || undefined;
+      const licenseUrl = readString(entry.licenseUrl) || undefined;
+      const copyright = readString(entry.copyright) || undefined;
       const meta: BibleTranslationMeta = {
         id,
         label: entry.label?.trim() || prettifyId(id),
@@ -1092,6 +1100,9 @@ class BibleService {
         documentManifestAddress: entry.documentManifestAddress,
         referencesAddress: entry.referencesAddress,
         modifiedOn: entry.modifiedOn,
+        ...(license ? { license } : {}),
+        ...(licenseUrl ? { licenseUrl } : {}),
+        ...(copyright ? { copyright } : {}),
       };
 
       const mergeKey = getArtifactMergeKey(meta);

@@ -267,4 +267,43 @@ describe('TranslationsPanel visibility gating', () => {
     expect(screen.getByTitle(VERSE_NOT_AVAILABLE)).toBeTruthy();
     expect(screen.queryByText(TRANSLATION_NOT_YET_LOADED)).toBeNull();
   });
+
+  it('lists licenses for unstarred translations at the panel bottom', async () => {
+    (bibleService.loadVerseText as jest.Mock).mockResolvedValue('In the beginning');
+
+    render(
+      <TranslationsPanel
+        tab={translationsTab}
+        isActive={true}
+        translationRecords={[
+          { id: 'KJV', starred: true },
+          { id: 'ASV', starred: false },
+        ]}
+        translationMetadataById={new Map([
+          ['KJV', {
+            id: 'KJV',
+            label: 'King James',
+            source: 'local',
+            isLocal: true,
+            license: 'Public Domain',
+          }],
+          ['ASV', {
+            id: 'ASV',
+            label: 'American Standard',
+            source: 'remote',
+            isLocal: false,
+            license: 'Public Domain',
+          }],
+        ])}
+        addableTranslations={[]}
+        onAddTranslation={noop}
+        onRemoveTranslation={noop}
+        onToggleStar={noop}
+        onReorder={noop}
+      />
+    );
+
+    expect(await screen.findByRole('button', { name: 'ASV · Public Domain' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'KJV · Public Domain' })).toBeNull();
+  });
 });

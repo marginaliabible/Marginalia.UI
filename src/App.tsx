@@ -1,4 +1,5 @@
 import AppHeader from './components/AppHeader';
+import AppFooter from './components/AppFooter';
 import SearchBar from './components/SearchBar';
 import WorkspaceMainPane from './components/WorkspaceMainPane';
 import WorkspaceDivider from './components/WorkspaceDivider';
@@ -68,6 +69,7 @@ import type {
 } from './models/subscription';
 import { hyperlinkService } from './services/hyperlinkService';
 import { showToast } from './services/toastService';
+import { maybeShowLegalNoticeToast } from './services/legalNoticeService';
 import { formatLanguageChangeToast } from './utils/syncToastMessages';
 import { hasValidGitHubAuthSession } from './services/githubPrivateSourceService';
 import type { QuickJumpTarget } from './models/bible';
@@ -235,6 +237,10 @@ function App() {
 
   useEffect(() => {
     return initializeGitHubAuthFlow();
+  }, []);
+
+  useEffect(() => {
+    maybeShowLegalNoticeToast();
   }, []);
 
   const handleCopySelectedVerses = useCallback(async () => {
@@ -1107,6 +1113,8 @@ function App() {
         </div>
 
         <LoadingStatus isLoading={isLoading} error={error} />
+
+        {!isDocumentWindow && <AppFooter />}
 
         <SettingsModal
           theme={theme}

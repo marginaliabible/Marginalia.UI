@@ -49,6 +49,12 @@ export interface BibleTranslationMeta {
   documentManifestAddress?: string;
   referencesAddress?: string;
   modifiedOn?: string;
+  /** Short license label for UI attribution (from translations.json). */
+  license?: string;
+  /** Optional link to full license or copyright page. */
+  licenseUrl?: string;
+  /** Optional short copyright notice. */
+  copyright?: string;
 }
 
 export interface ExtraLanguageMeta {

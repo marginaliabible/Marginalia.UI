@@ -124,6 +124,21 @@ const WorkspaceMainPane: React.FC<WorkspaceMainPaneProps> = ({
     return labels;
   }, [starredTranslationIds, translationMetadataById]);
 
+  const translationLicenseById = useMemo(() => {
+    const licenses: Record<string, { license?: string; licenseUrl?: string }> = {};
+    for (const translationId of starredTranslationIds) {
+      const translation = translationMetadataById.get(translationId);
+      if (!translation) {
+        continue;
+      }
+      licenses[translationId] = {
+        ...(translation.license ? { license: translation.license } : {}),
+        ...(translation.licenseUrl ? { licenseUrl: translation.licenseUrl } : {}),
+      };
+    }
+    return licenses;
+  }, [starredTranslationIds, translationMetadataById]);
+
   const verseMarkupSettings = useMemo(() => ({
     italics: translatorItalics,
     paragraphMarks: translatorParagraphMarks,
@@ -540,6 +555,7 @@ const WorkspaceMainPane: React.FC<WorkspaceMainPaneProps> = ({
               verseMarkupSettings={verseMarkupSettings}
               translationOrder={starredTranslationIds}
               translationLabels={translationLabels}
+              translationLicenseById={translationLicenseById}
               selectedTranslationId={selectedTranslationId}
               books={currentBible?.books ?? []}
               availableChapters={selectedBookEntry?.chapters ?? []}

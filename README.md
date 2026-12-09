@@ -93,4 +93,4 @@ Build identity appears in **Settings** (`VITE_APP_VERSION` / `VITE_APP_GIT_SHA`)
 
 ## License
 
-MIT. Each translation retains the license defined by its source.
+MIT. Each translation retains the license defined by its source; short license lines appear in the app under starred translations and in the Translations panel. Full product Terms, Privacy Policy, and Copyright & Notices are in the in-app Help **Legal** section (and Marginalia.Help).
