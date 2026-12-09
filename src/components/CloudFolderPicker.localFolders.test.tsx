@@ -507,16 +507,16 @@ describe('CloudFolderPicker Local Folders right pane', () => {
 
   it('reveals a Local document by expanding the right-pane selection tree', async () => {
     const listChildren = jest.fn(async (_machineId: string, path: string) => {
-      if (path === 'G:\\Way Magazines') {
+      if (path === 'G:\\Sample Magazines') {
         return [
-          { path: 'G:\\Way Magazines\\1960s', name: '1960s', kind: 'folder' as const },
+          { path: 'G:\\Sample Magazines\\1960s', name: '1960s', kind: 'folder' as const },
         ];
       }
-      if (path === 'G:\\Way Magazines\\1960s') {
+      if (path === 'G:\\Sample Magazines\\1960s') {
         return [
           {
-            path: 'G:\\Way Magazines\\1960s\\1964-7 J.pdf',
-            name: '1964-7 J.pdf',
+            path: 'G:\\Sample Magazines\\1960s\\1964-7 Review.pdf',
+            name: '1964-7 Review.pdf',
             kind: 'file' as const,
             sizeBytes: 2048,
           },
@@ -535,12 +535,12 @@ describe('CloudFolderPicker Local Folders right pane', () => {
         expandedPaths: [],
         loadingPaths: [],
         selectedTargets: [{
-          id: 'G:\\Way Magazines',
+          id: 'G:\\Sample Magazines',
           kind: 'folder',
-          path: 'G:\\Way Magazines',
-          name: 'Way Magazines',
+          path: 'G:\\Sample Magazines',
+          name: 'Sample Magazines',
           machineId: 'm-lucille',
-          tags: ['Way Mag'],
+          tags: ['Magazines'],
         }],
       }],
       onConnect: jest.fn(),
@@ -565,7 +565,7 @@ describe('CloudFolderPicker Local Folders right pane', () => {
           target: {
             kind: 'localFolders',
             machineId: 'm-lucille',
-            path: 'G:\\Way Magazines\\1960s\\1964-7 J.pdf',
+            path: 'G:\\Sample Magazines\\1960s\\1964-7 Review.pdf',
           },
         }}
         onSelectionsChange={jest.fn()}
@@ -575,16 +575,16 @@ describe('CloudFolderPicker Local Folders right pane', () => {
       />
     );
 
-    expect(await screen.findByLabelText('Stop syncing G:\\Way Magazines')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Stop syncing G:\\Sample Magazines')).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Way Magazines');
+      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Sample Magazines');
     });
     await waitFor(() => {
-      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Way Magazines\\1960s');
+      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Sample Magazines\\1960s');
     });
 
-    expect(await screen.findByText('1964-7 J.pdf')).toBeInTheDocument();
+    expect(await screen.findByText('1964-7 Review.pdf')).toBeInTheDocument();
     expect(screen.getByText('1960s')).toBeInTheDocument();
     // Right-pane reveal should not expand the left Local Folders drive browser.
     expect(screen.queryByLabelText('Expand G:\\')).not.toBeInTheDocument();

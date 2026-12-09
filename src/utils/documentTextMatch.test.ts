@@ -10,7 +10,7 @@ import {
 
 describe('normalizeDocumentMatchText', () => {
   it('folds Private Use Area spacing glyphs as whitespace', () => {
-    // Way Mag pdf2htmlEX text layer: U+E603 instead of spaces between book/chapter.
+    // pdf2htmlEX text layer: U+E603 instead of spaces between book/chapter.
     expect(normalizeDocumentMatchText('Romans\uE60312:1')).toBe('romans 12:1');
   });
 
