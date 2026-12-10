@@ -4,9 +4,17 @@
   gap: 0.2rem;
 }
 
+.verse-text-list-item {
+  white-space: pre-wrap;
+}
+
 .verse-italics {
   font-style: italic;
   color: var(--bs-secondary-color);
+}
+
+.verse-bold {
+  font-weight: 700;
 }
 
 .verse-paragraph-mark {

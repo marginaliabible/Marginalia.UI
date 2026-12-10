@@ -11,7 +11,11 @@ const settingsOn = { italics: true, paragraphMarks: true };
 const settingsOff = { italics: false, paragraphMarks: false };
 
 describe('stripVerseMarkers', () => {
-  it('leaves text unchanged when flags are off', () => {
+  it('strips bold markers even when translator flags are off', () => {
+    expect(stripVerseMarkers('Hello *Expanded:* world', {})).toBe('Hello Expanded: world');
+  });
+
+  it('leaves bracket/paragraph markers unchanged when flags are off', () => {
     expect(stripVerseMarkers('# And darkness [was] upon', {})).toBe('# And darkness [was] upon');
   });
 
@@ -30,9 +34,25 @@ describe('stripVerseMarkers', () => {
 });
 
 describe('renderVerseMarkers', () => {
-  it('returns plain text when the translation does not opt in', () => {
-    const result = renderVerseMarkers('# And darkness [was] upon', {}, settingsOn);
-    expect(result).toBe('# And darkness [was] upon');
+  it('keeps bracket/paragraph markers when the translation does not opt in', () => {
+    render(
+      <div data-testid="verse">
+        {renderVerseMarkers('# And darkness [was] upon', {}, settingsOn)}
+      </div>
+    );
+    expect(screen.getByTestId('verse').textContent).toBe('# And darkness [was] upon');
+  });
+
+  it('bolds *asterisk* spans for any translation', () => {
+    render(
+      <div data-testid="verse">
+        {renderVerseMarkers('Literal\r\n*Expanded:* more', {}, settingsOn)}
+      </div>
+    );
+    const verse = screen.getByTestId('verse');
+    expect(verse.querySelector('.verse-bold')?.textContent).toBe('Expanded:');
+    expect(verse.querySelectorAll('br')).toHaveLength(1);
+    expect(verse.textContent).toBe('LiteralExpanded: more');
   });
 
   it('italicizes brackets and shows a pilcrow when settings are on', () => {
@@ -85,6 +105,12 @@ describe('formatVerseHtml', () => {
   it('leaves literal brackets when the translation does not opt in', () => {
     expect(formatVerseHtml('# And darkness [was] upon', {}, settingsOn)).toBe(
       '# And darkness [was] upon'
+    );
+  });
+
+  it('bolds asterisks and converts newlines for any translation', () => {
+    expect(formatVerseHtml('Literal\r\n*Expanded:* more', {}, settingsOn)).toBe(
+      'Literal<br><b>Expanded:</b> more'
     );
   });
 
