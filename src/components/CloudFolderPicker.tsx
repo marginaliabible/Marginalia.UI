@@ -179,7 +179,7 @@ interface CloudFolderPickerProps {
   failedDocuments?: Partial<Record<string, ReadonlyMap<string, string>>>;
   // Cloud item ids with a published hash in documents.json (conversion finished).
   processedDocumentIds?: Partial<Record<string, ReadonlySet<string>>>;
-  /** documentId → package ocrApplied from meta.json (File Sync re-scan labels). */
+  /** documentId → package ocrApplied from meta.json (File Sync rescan labels). */
   ocrAppliedByDocumentId?: ReadonlyMap<string, CloudFolderOcrApplied | null>;
   userId?: string | null;
   subscriptions?: SubscriptionsBinding;
@@ -293,7 +293,9 @@ function joinLocalFsPath(rootPath: string, segments: string[]): string {
 function localPathSegmentsUnderRoot(path: string, rootPath: string): string[] {
   const normalizedPath = path.replace(/\//g, '\\').replace(/\\+$/, '');
   const normalizedRoot = rootPath.replace(/\//g, '\\').replace(/\\+$/, '');
-  if (normalizedPath.length <= normalizedRoot.length) {
+  const pathLower = normalizedPath.toLowerCase();
+  const rootLower = normalizedRoot.toLowerCase();
+  if (pathLower === rootLower || !pathLower.startsWith(`${rootLower}\\`)) {
     return [];
   }
   return normalizedPath
@@ -2147,28 +2149,37 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     });
   }, []);
 
-  const waitForChildrenLoaded = useCallback(async (nodeKey: string): Promise<FolderTreeNode[]> => {
-    const deadline = Date.now() + 12_000;
+  const waitForChildrenLoaded = useCallback(async (
+    nodeKey: string,
+    isCancelled?: () => boolean
+  ): Promise<FolderTreeNode[]> => {
+    const deadline = Date.now() + 30_000;
 
-    while (Date.now() < deadline) {
+    while (!isCancelled?.()) {
       const node = nodesRef.current[nodeKey];
       if (!node) {
-        return [];
+        if (Date.now() >= deadline) {
+          return [];
+        }
+        await new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 25);
+        });
+        continue;
       }
 
       if (!node.childrenLoaded && !node.isLoading) {
         await loadChildren(nodeKey);
       }
 
-      if (node.isLoading) {
-        const inFlight = inFlightLoadsRef.current[nodeKey];
-        if (inFlight) {
-          await inFlight;
-        } else {
-          await new Promise<void>((resolve) => {
-            window.setTimeout(resolve, 25);
-          });
-        }
+      const inFlight = inFlightLoadsRef.current[nodeKey];
+      if (inFlight) {
+        // Always finish an in-flight load even past the deadline — giving up early was
+        // toasting "Unable to locate" while Watchman was still listing the folder.
+        await inFlight;
+      } else if (node.isLoading) {
+        await new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 25);
+        });
       }
 
       const refreshed = nodesRef.current[nodeKey];
@@ -2176,6 +2187,10 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         return refreshed.childKeys
           .map((childKey) => nodesRef.current[childKey])
           .filter((entry): entry is FolderTreeNode => Boolean(entry));
+      }
+
+      if (Date.now() >= deadline && !inFlightLoadsRef.current[nodeKey]) {
+        break;
       }
 
       await new Promise<void>((resolve) => {
@@ -2277,7 +2292,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
             return false;
           }
           const currentKey = queue.shift()!;
-          const children = await waitForChildrenLoaded(currentKey);
+          const children = await waitForChildrenLoaded(currentKey, isCancelled);
           for (const child of children) {
             parentOf.set(child.key, currentKey);
             if (child.id === itemId) {
@@ -2310,7 +2325,11 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         if (isCancelled?.()) {
           return false;
         }
-        await waitForChildrenLoaded(ancestorKey);
+        await waitForChildrenLoaded(ancestorKey, isCancelled);
+      }
+
+      if (isCancelled?.()) {
+        return false;
       }
 
       if (!nodesRef.current[itemKey]) {
@@ -2333,6 +2352,10 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
         await revealPath(root);
       }
       return true;
+    }
+
+    if (isCancelled?.()) {
+      return false;
     }
 
     setErrorMessage('Unable to locate that document in your current File Sync selections.');
@@ -2358,24 +2381,32 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
     setMobilePane('files');
     setErrorMessage(null);
 
-    const targetPath = path.trim();
-    if (!targetPath) {
-      setErrorMessage('No path was available to reveal this document.');
+    const failLocate = (message: string, toastMessage?: string): false => {
+      if (isCancelled?.()) {
+        return false;
+      }
+      setErrorMessage(message);
       showToast({
         tone: 'error',
-        message: "Couldn't locate that document: no local path was available.",
+        message: toastMessage ?? message,
       });
       return false;
+    };
+
+    const targetPath = path.trim();
+    if (!targetPath) {
+      return failLocate(
+        'No path was available to reveal this document.',
+        "Couldn't locate that document: no local path was available."
+      );
     }
 
     const machineRoots = selectedRowsRef.current.filter((row) => row.machineId === machineId);
     if (machineRoots.length === 0) {
-      setErrorMessage('No Local Folders selections are available for that computer in File Sync.');
-      showToast({
-        tone: 'error',
-        message: "Couldn't locate that document: no Local Folders are selected for that computer in File Sync.",
-      });
-      return false;
+      return failLocate(
+        'No Local Folders selections are available for that computer in File Sync.',
+        "Couldn't locate that document: no Local Folders are selected for that computer in File Sync."
+      );
     }
 
     const matchingRoots = machineRoots
@@ -2383,12 +2414,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       .sort((left, right) => normalizeLocalFsPath(right.id).length - normalizeLocalFsPath(left.id).length);
     const root = matchingRoots[0] ?? null;
     if (!root) {
-      setErrorMessage('Unable to locate that document in your current File Sync selections.');
-      showToast({
-        tone: 'error',
-        message: 'Unable to locate that document in your current File Sync selections.',
-      });
-      return false;
+      return failLocate('Unable to locate that document in your current File Sync selections.');
     }
 
     if (normalizeLocalFsPath(root.id) === normalizeLocalFsPath(targetPath)) {
@@ -2399,53 +2425,48 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
 
     const segments = localPathSegmentsUnderRoot(targetPath, root.id);
     if (segments.length === 0) {
-      setErrorMessage('Unable to locate that document in your current File Sync selections.');
-      showToast({
-        tone: 'error',
-        message: 'Unable to locate that document in your current File Sync selections.',
-      });
-      return false;
+      return failLocate('Unable to locate that document in your current File Sync selections.');
     }
 
+    // Walk by child name after each load so Watchman path casing/separators cannot desync
+    // precomputed makeLocalNodeKey paths from the nodes that actually landed in the tree.
     const ancestorKeys: string[] = [root.key];
+    let currentKey = root.key;
     for (let index = 0; index < segments.length - 1; index += 1) {
-      ancestorKeys.push(makeLocalNodeKey(machineId, joinLocalFsPath(root.id, segments.slice(0, index + 1))));
-    }
-    const itemKey = makeLocalNodeKey(machineId, joinLocalFsPath(root.id, segments));
-
-    expandRightAncestors(root.key, ancestorKeys);
-
-    for (const ancestorKey of ancestorKeys) {
       if (isCancelled?.()) {
         return false;
       }
-      await waitForChildrenLoaded(ancestorKey);
+      expandRightAncestors(root.key, ancestorKeys);
+      const children = await waitForChildrenLoaded(currentKey, isCancelled);
+      if (isCancelled?.()) {
+        return false;
+      }
+      const wanted = normalizePathSegment(segments[index] || '');
+      const match = children.find((child) => normalizePathSegment(child.name) === wanted) ?? null;
+      if (!match) {
+        return failLocate('Unable to locate that document in your current File Sync selections.');
+      }
+      currentKey = match.key;
+      ancestorKeys.push(currentKey);
     }
 
+    expandRightAncestors(root.key, ancestorKeys);
+    if (isCancelled?.()) {
+      return false;
+    }
+    const parentChildren = await waitForChildrenLoaded(currentKey, isCancelled);
     if (isCancelled?.()) {
       return false;
     }
 
-    let resolvedItemKey = itemKey;
-    if (!nodesRef.current[resolvedItemKey]) {
-      const parentKey = ancestorKeys[ancestorKeys.length - 1];
-      const parent = nodesRef.current[parentKey];
-      const wantedName = normalizePathSegment(segments[segments.length - 1] || '');
-      const match = (parent?.childKeys || [])
-        .map((childKey) => nodesRef.current[childKey])
-        .find((child) => child && normalizePathSegment(child.name) === wantedName);
-      if (match) {
-        resolvedItemKey = match.key;
-      }
-    }
+    const wantedName = normalizePathSegment(segments[segments.length - 1] || '');
+    const exactKey = makeLocalNodeKey(machineId, joinLocalFsPath(root.id, segments));
+    const resolvedItemKey = nodesRef.current[exactKey]?.key
+      ?? parentChildren.find((child) => normalizePathSegment(child.name) === wantedName)?.key
+      ?? null;
 
-    if (!nodesRef.current[resolvedItemKey]) {
-      setErrorMessage('Unable to locate that document in your current File Sync selections.');
-      showToast({
-        tone: 'error',
-        message: 'Unable to locate that document in your current File Sync selections.',
-      });
-      return false;
+    if (!resolvedItemKey || !nodesRef.current[resolvedItemKey]) {
+      return failLocate('Unable to locate that document in your current File Sync selections.');
     }
 
     await flashSelectedRow(resolvedItemKey, isCancelled);
@@ -2905,7 +2926,10 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       }
 
       const groupKey = visibleRow.isRootSelection ? RIGHT_PANEL_TOP_LEVEL_GROUP : node.parentKey || RIGHT_PANEL_TOP_LEVEL_GROUP;
-      if (rightExpandedKeyByParent[groupKey] !== visibleRow.key || node.isLoading || !sessions[node.provider]) {
+      const canLoadChildren = node.machineId
+        ? Boolean(localFolders)
+        : Boolean(sessions[node.provider]);
+      if (rightExpandedKeyByParent[groupKey] !== visibleRow.key || node.isLoading || !canLoadChildren) {
         continue;
       }
 
@@ -2917,7 +2941,7 @@ const CloudFolderPicker: React.FC<CloudFolderPickerProps> = ({
       requestedRightExpandedLoadKeysRef.current.add(visibleRow.key);
       void loadChildren(visibleRow.key);
     }
-  }, [loadChildren, rightExpandedKeyByParent, rightVisibleRows, sessions]);
+  }, [loadChildren, localFolders, rightExpandedKeyByParent, rightVisibleRows, sessions]);
 
   const reconnectNotices = (Object.keys(ROOT_LABEL) as FederatedProvider[])
     .filter((provider) => reconnectPending?.[provider])

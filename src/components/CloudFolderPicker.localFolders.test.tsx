@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CloudFolderPicker, { type CloudFolderSyncApi } from './CloudFolderPicker';
 import type { LocalFoldersBinding } from '../models/localFolders';
+import { __resetToastsForTests, getToasts } from '../services/toastService';
 
 const cloudSync: CloudFolderSyncApi = {
   listFolderChildrenForSession: jest.fn(async () => []),
@@ -30,6 +31,7 @@ describe('CloudFolderPicker Local Folders right pane', () => {
   beforeEach(() => {
     mockMatchMedia(true);
     jest.clearAllMocks();
+    __resetToastsForTests();
     emptyGetFolderSize.mockImplementation(async () => ({ sizeBytes: 0, children: [] }));
   });
 
@@ -588,6 +590,184 @@ describe('CloudFolderPicker Local Folders right pane', () => {
     expect(screen.getByText('1960s')).toBeInTheDocument();
     // Right-pane reveal should not expand the left Local Folders drive browser.
     expect(screen.queryByLabelText('Expand G:\\')).not.toBeInTheDocument();
+  });
+
+  it('reveals a Local document when Watchman path casing differs from the document id', async () => {
+    const listChildren = jest.fn(async (_machineId: string, path: string) => {
+      if (path === 'G:\\OneDrive\\Documents\\Ministry') {
+        return [
+          {
+            path: 'G:\\OneDrive\\Documents\\Ministry\\Way Corps',
+            name: 'Way Corps',
+            kind: 'folder' as const,
+          },
+        ];
+      }
+      if (path === 'G:\\OneDrive\\Documents\\Ministry\\Way Corps') {
+        return [
+          {
+            path: 'G:\\OneDrive\\Documents\\Ministry\\Way Corps\\Way Corps Meetings',
+            name: 'Way Corps Meetings',
+            kind: 'folder' as const,
+          },
+        ];
+      }
+      if (path === 'G:\\OneDrive\\Documents\\Ministry\\Way Corps\\Way Corps Meetings') {
+        return [
+          {
+            path: 'G:\\OneDrive\\Documents\\Ministry\\Way Corps\\Way Corps Meetings\\Corps Meeting - Romans 1_18-32.pdf',
+            name: 'Corps Meeting - Romans 1_18-32.pdf',
+            kind: 'file' as const,
+            sizeBytes: 1024,
+          },
+        ];
+      }
+      return [];
+    });
+
+    const localFolders: LocalFoldersBinding = {
+      machines: [{
+        machineId: 'm-lucille',
+        name: 'Lucille',
+        online: true,
+        expanded: false,
+        entriesByPath: {},
+        expandedPaths: [],
+        loadingPaths: [],
+        selectedTargets: [{
+          id: 'G:\\OneDrive\\Documents\\Ministry',
+          kind: 'folder',
+          path: 'G:\\OneDrive\\Documents\\Ministry',
+          name: 'Ministry',
+          machineId: 'm-lucille',
+          tags: ['Way Corps'],
+        }],
+      }],
+      onConnect: jest.fn(),
+      onExpandMachine: jest.fn(),
+      onExpandPath: jest.fn(),
+      onTogglePath: jest.fn(),
+      onTargetsChange: jest.fn(),
+      listChildren,
+      getFolderSize: emptyGetFolderSize,
+      onEditMachine: jest.fn(),
+    };
+
+    render(
+      <CloudFolderPicker
+        sessions={{ google: null, microsoft: null }}
+        initialSelections={{ google: [], microsoft: [] }}
+        providerSyncFilesEnabled={{ google: false, microsoft: false }}
+        linkedProviders={{ google: false, microsoft: false }}
+        focusRequest={null}
+        revealRequest={{
+          requestId: 2,
+          target: {
+            kind: 'localFolders',
+            machineId: 'm-lucille',
+            // Document ids sometimes differ in drive/segment casing from live FS listings.
+            path: 'g:\\onedrive\\documents\\ministry\\way corps\\way corps meetings\\Corps Meeting - Romans 1_18-32.pdf',
+          },
+        }}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        cloudSync={cloudSync}
+        localFolders={localFolders}
+      />
+    );
+
+    expect(await screen.findByText('Corps Meeting - Romans 1_18-32.pdf')).toBeInTheDocument();
+    expect(screen.getByText('Way Corps Meetings')).toBeInTheDocument();
+    expect(getToasts().some((toast) => /Unable to locate that document/i.test(toast.message))).toBe(false);
+  });
+
+  it('waits for a slow Local listChildren before locating a nested document', async () => {
+    let releaseRoot: (() => void) | null = null;
+    const rootGate = new Promise<void>((resolve) => {
+      releaseRoot = resolve;
+    });
+
+    const listChildren = jest.fn(async (_machineId: string, path: string) => {
+      if (path === 'G:\\Sample Magazines') {
+        await rootGate;
+        return [
+          { path: 'G:\\Sample Magazines\\1960s', name: '1960s', kind: 'folder' as const },
+        ];
+      }
+      if (path === 'G:\\Sample Magazines\\1960s') {
+        return [
+          {
+            path: 'G:\\Sample Magazines\\1960s\\1964-7 Review.pdf',
+            name: '1964-7 Review.pdf',
+            kind: 'file' as const,
+            sizeBytes: 2048,
+          },
+        ];
+      }
+      return [];
+    });
+
+    const localFolders: LocalFoldersBinding = {
+      machines: [{
+        machineId: 'm-lucille',
+        name: 'Lucille',
+        online: true,
+        expanded: false,
+        entriesByPath: {},
+        expandedPaths: [],
+        loadingPaths: [],
+        selectedTargets: [{
+          id: 'G:\\Sample Magazines',
+          kind: 'folder',
+          path: 'G:\\Sample Magazines',
+          name: 'Sample Magazines',
+          machineId: 'm-lucille',
+          tags: ['Magazines'],
+        }],
+      }],
+      onConnect: jest.fn(),
+      onExpandMachine: jest.fn(),
+      onExpandPath: jest.fn(),
+      onTogglePath: jest.fn(),
+      onTargetsChange: jest.fn(),
+      listChildren,
+      getFolderSize: emptyGetFolderSize,
+      onEditMachine: jest.fn(),
+    };
+
+    render(
+      <CloudFolderPicker
+        sessions={{ google: null, microsoft: null }}
+        initialSelections={{ google: [], microsoft: [] }}
+        providerSyncFilesEnabled={{ google: false, microsoft: false }}
+        linkedProviders={{ google: false, microsoft: false }}
+        focusRequest={null}
+        revealRequest={{
+          requestId: 3,
+          target: {
+            kind: 'localFolders',
+            machineId: 'm-lucille',
+            path: 'G:\\Sample Magazines\\1960s\\1964-7 Review.pdf',
+          },
+        }}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        cloudSync={cloudSync}
+        localFolders={localFolders}
+      />
+    );
+
+    expect(await screen.findByLabelText('Stop syncing G:\\Sample Magazines')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(listChildren).toHaveBeenCalledWith('m-lucille', 'G:\\Sample Magazines');
+    });
+    expect(screen.queryByText('1964-7 Review.pdf')).not.toBeInTheDocument();
+    expect(getToasts().some((toast) => /Unable to locate that document/i.test(toast.message))).toBe(false);
+
+    releaseRoot?.();
+
+    expect(await screen.findByText('1964-7 Review.pdf')).toBeInTheDocument();
+    expect(getToasts().some((toast) => /Unable to locate that document/i.test(toast.message))).toBe(false);
   });
 
   it('hides Local Folders Connect when showConnect is false', async () => {

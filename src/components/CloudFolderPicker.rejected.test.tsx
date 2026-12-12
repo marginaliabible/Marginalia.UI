@@ -16,7 +16,7 @@ function MockRescanButton({
   processed: boolean;
 }) {
   return (
-    <button type="button" disabled={!processed} aria-label={`Re-scan ${documentLabel} using OCR`}>
+    <button type="button" disabled={!processed} aria-label={`Rescan ${documentLabel} using OCR`}>
       <i className="fa-glasses" />
     </button>
   );
@@ -105,8 +105,8 @@ describe('CloudFolderPicker rejected files', () => {
       `'Thin.pdf' contains less than an average of one verse per page, and has been removed from your library.`,
     ]);
 
-    // Low-verse-ratio rejection must not disable re-scan / blow-away reprocess.
-    expect(rightPanel.getByRole('button', { name: 'Re-scan Thin.pdf using OCR' })).toBeEnabled();
+    // Low-verse-ratio rejection must not disable rescan / blow-away reprocess.
+    expect(rightPanel.getByRole('button', { name: 'Rescan Thin.pdf using OCR' })).toBeEnabled();
     expect(rightPanel.getByRole('button', { name: 'Blow away and reprocess Thin.pdf' })).toBeEnabled();
   });
 

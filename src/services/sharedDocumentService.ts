@@ -101,7 +101,7 @@ export async function readPackageMetaTitle(packageUrl: string): Promise<string |
   return cleanTitle(meta?.title);
 }
 
-/** Reads `ocrApplied` from package meta.json. Missing/unknown → `null` (next re-scan is OCR). */
+/** Reads `ocrApplied` from package meta.json. Missing/unknown → `null` (next rescan is OCR). */
 export async function readPackageOcrApplied(packageUrl: string): Promise<PackageOcrApplied> {
   const meta = await fetchPackageMeta(packageUrl);
   if (meta?.ocrApplied === 'tesseract' || meta?.ocrApplied === 'azure') {
@@ -110,7 +110,7 @@ export async function readPackageOcrApplied(packageUrl: string): Promise<Package
   return null;
 }
 
-/** Parallel meta lookups keyed by content hash (File Sync re-scan labels). */
+/** Parallel meta lookups keyed by content hash (File Sync rescan labels). */
 export async function loadOcrAppliedByHashes(
   hashes: readonly string[],
   storageBaseUrl?: string,
