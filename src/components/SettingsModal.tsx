@@ -6,7 +6,6 @@ import { openHelpAccountSync } from '../help/accountSyncOpener';
 import { useHelpTour } from '../help/HelpTourContext';
 import { registerHelpArticleDialogDismisser } from '../help/openHelpArticle';
 import LanguageTagSelector from './LanguageTagSelector';
-import LegalSettingsLinks from './LegalSettingsLinks';
 import './SettingsModal.scss';
 
 interface SettingsModalProps {
@@ -322,7 +321,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="modal-footer d-flex align-items-center gap-2">
             <div className="me-auto d-flex align-items-center gap-3 flex-wrap">
               {settingsFooter}
-              <LegalSettingsLinks />
               <span
                 className="text-body-secondary small font-monospace d-inline-flex align-items-center gap-1"
                 data-help="settings-version"

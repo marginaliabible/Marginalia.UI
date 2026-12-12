@@ -34,6 +34,7 @@ export const HELP_TOUR_TARGETS = {
   'settings-translator-italics': '[data-help="settings-translator-italics"]',
   'settings-translator-paragraphs': '[data-help="settings-translator-paragraphs"]',
   'settings-languages': '[data-help="settings-languages"]',
+  'settings-clipboard': '[data-help="settings-clipboard"]',
   'settings-sources': '[data-help="settings-sources"]',
   'settings-user-id': '[data-help="settings-user-id"]',
   'settings-version': '[data-help="settings-version"]',

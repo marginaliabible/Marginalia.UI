@@ -16,3 +16,9 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+
+@media (min-width: 768px) {
+  .settings-modal-section > :not(.settings-modal-section-title) {
+    padding-left: 1rem;
+  }
+}

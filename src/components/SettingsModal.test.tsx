@@ -114,12 +114,12 @@ describe('SettingsModal', () => {
     expect(startTour).toHaveBeenCalledWith('open-settings');
   });
 
-  it('shows Terms, Privacy, and Notices links in the footer', () => {
+  it('does not show Terms, Privacy, or Notices links in the footer', () => {
     renderModal();
 
-    expect(screen.getByRole('button', { name: 'Terms', hidden: true })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Privacy', hidden: true })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Notices', hidden: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Terms', hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Privacy', hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Notices', hidden: true })).toBeNull();
   });
 });
 
