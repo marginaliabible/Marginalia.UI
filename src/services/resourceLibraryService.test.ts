@@ -5,6 +5,12 @@ import { BUILT_IN_LIBRARY_KEY, resourceDocumentKey, resourcesUrlKey } from '../u
 
 const mockPayloads = new Map<string, unknown>();
 
+jest.mock('./storageEnv', () => ({
+  getAuthServiceUrl: () => '',
+  getConfiguredStorageBaseUrl: () => '',
+  getDocumentRenderEpochOverride: () => '',
+}));
+
 jest.mock('./storageAuthenticatedFetch', () => ({
   fetchStorageAware: jest.fn(async (url: string) => {
     const payload = mockPayloads.get(url);

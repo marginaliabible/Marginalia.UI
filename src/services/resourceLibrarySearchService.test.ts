@@ -3,6 +3,12 @@ import { resourceDocumentKey, resourceItemKey, typeItemKey } from '../utils/sour
 
 const mockPayloads = new Map<string, unknown>();
 
+jest.mock('./storageEnv', () => ({
+  getAuthServiceUrl: () => '',
+  getConfiguredStorageBaseUrl: () => '',
+  getDocumentRenderEpochOverride: () => '',
+}));
+
 jest.mock('./searchNormalizer', () => ({
   normalizeEnglishTerm: (term: string) => term.toLowerCase(),
 }));
