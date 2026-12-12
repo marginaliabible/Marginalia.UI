@@ -29,6 +29,11 @@ import {
 import { resolveSelectedVerseContext } from './utils/selectedVerseContext';
 import { CLIPBOARD_MUTED_COLOR, formatVerseHtml, markupFlagsFromBible, stripVerseMarkers } from './utils/verseMarkup';
 import { formatVerseReference } from './utils/scriptureReference';
+import {
+  formatClipboardVerseReference,
+  shouldIncludeTranslationInClipboardReference,
+} from './utils/clipboardReference';
+import { formatTranslationId } from './utils/formatTranslationId';
 import { copyRichTextToClipboard } from './utils/copyRichTextToClipboard';
 import {
   setSelectedTranslationId,
@@ -44,6 +49,8 @@ import {
   setTheme,
   setTranslatorItalics,
   setTranslatorParagraphMarks,
+  setClipboardLinkReference,
+  setClipboardTranslationInReference,
   setReady,
   restoreState,
   addTranslationRecord,
@@ -72,7 +79,7 @@ import { showToast } from './services/toastService';
 import { maybeShowLegalNoticeToast } from './services/legalNoticeService';
 import { formatLanguageChangeToast } from './utils/syncToastMessages';
 import { hasValidGitHubAuthSession } from './services/githubPrivateSourceService';
-import type { QuickJumpTarget } from './models/bible';
+import type { ClipboardTranslationMode, QuickJumpTarget } from './models/bible';
 import {
   type WorkspacePanelKey,
   normalizeLanguageSelection,
@@ -194,6 +201,8 @@ function App() {
     theme,
     translatorItalics,
     translatorParagraphMarks,
+    clipboardLinkReference,
+    clipboardTranslationInReference,
     ready,
     userId,
   } = useAppSelector((state) => state.ui);
@@ -289,7 +298,23 @@ function App() {
       return;
     }
 
-    const header = formatVerseReference(selectedBook, selectedChapter, normalizedVerses);
+    const sourceTranslationId = selectedVerseTranslationId ?? selectedTranslationId;
+    const primaryTranslationId = safeTranslationRecords.find((record) => record.starred)?.id
+      ?? safeTranslationRecords[0]?.id
+      ?? selectedTranslationId;
+    const includeTranslation = shouldIncludeTranslationInClipboardReference(
+      clipboardTranslationInReference,
+      sourceTranslationId,
+      primaryTranslationId
+    );
+    const baseReference = formatVerseReference(selectedBook, selectedChapter, normalizedVerses);
+    const header = formatClipboardVerseReference({
+      book: selectedBook,
+      chapter: selectedChapter,
+      verses: normalizedVerses,
+      translationId: sourceTranslationId,
+      includeTranslation,
+    });
     const body = verseTexts.length === 1
       ? verseTexts[0].plain
       : verseTexts.map((entry) => `${entry.verseNumber}\u00A0 ${entry.plain}`).join('\n');
@@ -304,7 +329,22 @@ function App() {
         .replace(/'/g, '&#39;');
     };
 
-    const referenceHtml = `<span>${escapeHtml(header)}</span><br/>`;
+    const translationSuffix = includeTranslation
+      ? ` ${escapeHtml(formatTranslationId(sourceTranslationId))}`
+      : '';
+    let referenceHtml: string;
+    if (clipboardLinkReference && typeof window !== 'undefined') {
+      const linkVerse = normalizedVerses[0];
+      const routeHash = buildHashRoute(
+        { book: selectedBook, chapter: selectedChapter, verse: linkVerse },
+        true
+      );
+      const verseUrl = new URL(window.location.href);
+      verseUrl.hash = routeHash;
+      referenceHtml = `<a href="${escapeHtml(verseUrl.toString())}">${escapeHtml(baseReference)}</a>${translationSuffix}<br/>`;
+    } else {
+      referenceHtml = `<span>${escapeHtml(header)}</span><br/>`;
+    }
     const bodyHtml = verseTexts.length === 1
       ? verseTexts[0].html
       : verseTexts
@@ -319,10 +359,14 @@ function App() {
       showToast({ message: `${header} copied to your clipboard.` });
     }
   }, [
+    clipboardLinkReference,
+    clipboardTranslationInReference,
     currentBible,
     loadedTranslations,
+    safeTranslationRecords,
     selectedBook,
     selectedChapter,
+    selectedTranslationId,
     selectedVerses,
     selectedVerseTranslationId,
     translatorItalics,
@@ -431,6 +475,14 @@ function App() {
         translatorParagraphMarks: typeof savedState?.translatorParagraphMarks === 'boolean'
           ? savedState.translatorParagraphMarks
           : true,
+        clipboardLinkReference: typeof savedState?.clipboardLinkReference === 'boolean'
+          ? savedState.clipboardLinkReference
+          : true,
+        clipboardTranslationInReference: savedState?.clipboardTranslationInReference === 'none'
+          || savedState?.clipboardTranslationInReference === 'all'
+          || savedState?.clipboardTranslationInReference === 'non-primary'
+          ? savedState.clipboardTranslationInReference
+          : 'non-primary',
         selectedLanguages: finalLanguages,
         sourceUrls: Array.isArray(savedState?.sourceUrls) ? savedState.sourceUrls : [],
         sourceUrlAddedAt: normalizeTimestampMap(savedState?.sourceUrlAddedAt),
@@ -474,6 +526,8 @@ function App() {
       theme,
       translatorItalics,
       translatorParagraphMarks,
+      clipboardLinkReference,
+      clipboardTranslationInReference,
       languages: safeSelectedLanguages,
       sourceUrls,
       sourceUrlAddedAt,
@@ -492,6 +546,8 @@ function App() {
     theme,
     translatorItalics,
     translatorParagraphMarks,
+    clipboardLinkReference,
+    clipboardTranslationInReference,
     safeSelectedLanguages,
     sourceUrls,
     sourceUrlAddedAt,
@@ -705,6 +761,14 @@ function App() {
 
   const handleTranslatorParagraphMarksToggle = (e: ChangeEvent<HTMLInputElement>) => {
     dispatch(setTranslatorParagraphMarks(e.target.checked));
+  };
+
+  const handleClipboardLinkReferenceToggle = (e: ChangeEvent<HTMLInputElement>) => {
+    dispatch(setClipboardLinkReference(e.target.checked));
+  };
+
+  const handleClipboardTranslationInReferenceChange = (mode: ClipboardTranslationMode) => {
+    dispatch(setClipboardTranslationInReference(mode));
   };
 
   const handleLanguagesChange = (selected: string[]) => {
@@ -1123,6 +1187,10 @@ function App() {
           handleTranslatorItalicsToggle={handleTranslatorItalicsToggle}
           translatorParagraphMarks={translatorParagraphMarks}
           handleTranslatorParagraphMarksToggle={handleTranslatorParagraphMarksToggle}
+          clipboardLinkReference={clipboardLinkReference}
+          handleClipboardLinkReferenceToggle={handleClipboardLinkReferenceToggle}
+          clipboardTranslationInReference={clipboardTranslationInReference}
+          handleClipboardTranslationInReferenceChange={handleClipboardTranslationInReferenceChange}
           selectedLanguages={safeSelectedLanguages}
           handleLanguagesChange={handleLanguagesChange}
           languageOptions={languageOptions}

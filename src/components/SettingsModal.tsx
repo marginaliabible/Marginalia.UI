@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import type { ClipboardTranslationMode } from '../models/bible';
 import { getAppGitSha, getAppVersion } from '../services/appBuildIdentity';
 import { getReleaseTagUrl, isBetaAppVersion } from '../services/appBuildIdentityFormat';
+import { openHelpAccountSync } from '../help/accountSyncOpener';
 import { useHelpTour } from '../help/HelpTourContext';
 import { registerHelpArticleDialogDismisser } from '../help/openHelpArticle';
 import LanguageTagSelector from './LanguageTagSelector';
 import LegalSettingsLinks from './LegalSettingsLinks';
+import './SettingsModal.scss';
 
 interface SettingsModalProps {
   theme: string;
@@ -13,6 +16,10 @@ interface SettingsModalProps {
   handleTranslatorItalicsToggle: (e: React.ChangeEvent<HTMLInputElement>) => void;
   translatorParagraphMarks: boolean;
   handleTranslatorParagraphMarksToggle: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  clipboardLinkReference: boolean;
+  handleClipboardLinkReferenceToggle: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  clipboardTranslationInReference: ClipboardTranslationMode;
+  handleClipboardTranslationInReferenceChange: (mode: ClipboardTranslationMode) => void;
   selectedLanguages: string[];
   handleLanguagesChange: (selected: string[]) => void;
   languageOptions: { code: string; count: number }[];
@@ -21,6 +28,28 @@ interface SettingsModalProps {
   settingsFooter?: ReactNode;
 }
 
+const CLIPBOARD_TRANSLATION_OPTIONS: ReadonlyArray<{
+  mode: ClipboardTranslationMode;
+  label: string;
+  title: string;
+}> = [
+  {
+    mode: 'none',
+    label: 'None',
+    title: 'Do not include the name of the translation',
+  },
+  {
+    mode: 'non-primary',
+    label: 'Non-Primary',
+    title: "Don't include the translation label for the primary (leftmost) translation, but do for others",
+  },
+  {
+    mode: 'all',
+    label: 'All',
+    title: 'Always include the translation label',
+  },
+];
+
 const SettingsModal: React.FC<SettingsModalProps> = ({
   theme,
   handleThemeToggle,
@@ -28,6 +57,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   handleTranslatorItalicsToggle,
   translatorParagraphMarks,
   handleTranslatorParagraphMarksToggle,
+  clipboardLinkReference,
+  handleClipboardLinkReferenceToggle,
+  clipboardTranslationInReference,
+  handleClipboardTranslationInReferenceChange,
   selectedLanguages,
   handleLanguagesChange,
   languageOptions,
@@ -70,7 +103,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-labelledby="settingsModalLabel"
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-dialog-centered modal-lg">
+      <div className="modal-dialog modal-dialog-centered modal-lg settings-modal">
         <div className="modal-content shadow">
           <div className="modal-header">
             <h2
@@ -102,13 +135,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               ></button>
             </div>
           </div>
-          <div className="modal-body d-flex flex-column gap-4">
-            <section className="d-flex flex-column gap-3">
-              <div className="d-flex flex-column">
-                <span className="text-body-secondary small text-uppercase fw-semibold">
-                  Appearance
-                </span>
-              </div>
+          <div className="modal-body d-flex flex-column">
+            <section className="settings-modal-section">
+              <h3 className="settings-modal-section-title">Appearance</h3>
 
               <div
                 className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
@@ -191,19 +220,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
             </section>
-
-            <section data-help="settings-languages">
-              <div className="d-flex align-items-baseline gap-3 mb-2">
-                <div className="d-flex flex-column">
-                  <span className="text-body-secondary small text-uppercase fw-semibold">
-                    Languages
-                  </span>
-                </div>
-                <span className="badge bg-primary-subtle text-primary-emphasis">
-                  {selectedLanguages.length} selected
-                </span>
-              </div>
-              <div className="d-flex flex-column gap-1 mb-2">
+            <section className="settings-modal-section" data-help="settings-languages">
+              <h3 className="settings-modal-section-title">Languages</h3>
+              <div className="d-flex flex-column gap-1">
                 <span className="fw-semibold">Available translations</span>
                 <span className="text-body-secondary small">
                   Choose which languages to show.
@@ -215,21 +234,88 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange={handleLanguagesChange}
                 getLanguageDisplayName={getLanguageDisplayName}
               />
-              <p id="languageSelectHelp" className="form-text small mb-0 mt-2">
+              <p id="languageSelectHelp" className="form-text small mb-0">
                 Selected languages filter the translation dropdown. Defaults follow your browser
                 language plus Biblical Hebrew and Ancient Greek.
               </p>
             </section>
 
-            <section data-help="settings-sources">
-              <div className="d-flex flex-column mb-2">
-                <span className="text-body-secondary small text-uppercase fw-semibold">
-                  Sources
-                </span>
+            <section className="settings-modal-section" data-help="settings-clipboard">
+              <h3 className="settings-modal-section-title">Clipboard</h3>
+
+              <div
+                className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
+                data-help="settings-clipboard-link"
+              >
+                <div className="d-flex flex-column">
+                  <span className="fw-semibold">Link to verse in reference</span>
+                  <span className="text-body-secondary small">
+                    Make the verse reference a hyperlink to that scripture in Marginalia when copying a verse to the clipboard.
+                  </span>
+                </div>
+                <div className="form-check form-switch settings-theme-toggle mb-0 d-flex align-items-center gap-2">
+                  <input
+                    id="clipboardLinkReferenceToggle"
+                    className="form-check-input flex-shrink-0"
+                    type="checkbox"
+                    role="switch"
+                    aria-checked={clipboardLinkReference}
+                    checked={clipboardLinkReference}
+                    onChange={handleClipboardLinkReferenceToggle}
+                    aria-label="Link to verse in reference"
+                  />
+                  <label className="form-check-label fw-semibold small mb-0" htmlFor="clipboardLinkReferenceToggle">
+                    {clipboardLinkReference ? 'On' : 'Off'}
+                  </label>
+                </div>
               </div>
+
+              <div
+                className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
+                data-help="settings-clipboard-translation"
+              >
+                <div className="d-flex flex-column">
+                  <span className="fw-semibold">Translation in reference</span>
+                  <span className="text-body-secondary small">
+                    Include the abbreviated name of the translation when copying verses to the clipboard.
+                  </span>
+                </div>
+                <div
+                  className="btn-group btn-group-sm"
+                  role="group"
+                  aria-label="Translation in reference"
+                >
+                  {CLIPBOARD_TRANSLATION_OPTIONS.map((option) => (
+                    <button
+                      key={option.mode}
+                      type="button"
+                      className={`btn ${clipboardTranslationInReference === option.mode ? 'btn-primary' : 'btn-outline-primary'}`}
+                      aria-pressed={clipboardTranslationInReference === option.mode}
+                      title={option.title}
+                      onClick={() => handleClipboardTranslationInReferenceChange(option.mode)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="settings-modal-section" data-help="settings-sources">
+              <h3 className="settings-modal-section-title">Sources</h3>
               <p className="text-body-secondary small mb-0">
-                Libraries, translations, and resources are managed under
-                {' '}<span className="fw-semibold">File Sync &gt; Subscriptions</span>.
+                Libraries, translations, and resources are managed under 
+                {' '}
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm p-0 align-baseline fw-semibold"
+                  onClick={() => {
+                    closeSettingsModal();
+                    openHelpAccountSync();
+                  }}
+                >
+                  File Sync
+                </button>
               </p>
             </section>
           </div>

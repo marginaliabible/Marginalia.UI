@@ -9,6 +9,7 @@ import { versesFromContext } from '../utils/selectedVerseContext';
 import { markupFlagsFromBible } from '../utils/verseMarkup';
 import { missingVerseLabel, missingVerseNotice } from '../utils/translationAvailability';
 import { VerseReferenceLabel, VerseTextList } from './VersePreview';
+import { formatTranslationId } from '../utils/formatTranslationId';
 import {
   formatTranslationLicenseLine,
   openTranslationLicense,
@@ -174,8 +175,9 @@ const TranslationsPanel: React.FC<TranslationsPanelProps> = ({
 
                   return translationRecords.map((record, index) => {
                   const meta = translationMetadataById.get(record.id);
-                  const label = meta?.label ?? record.id;
-                  const chipText = `${record.id}: ${label}`;
+                  const displayId = formatTranslationId(record.id);
+                  const label = meta?.label ?? displayId;
+                  const chipText = `${displayId}: ${label}`;
                   const verseTexts = verseTextByTranslation.get(record.id) ?? [];
                   const isTranslationLoaded = verseTextByTranslation.has(record.id);
                   const hasAnyVerseText = verseTexts.some((entry) => entry.text.length > 0);
@@ -312,7 +314,7 @@ const TranslationsPanel: React.FC<TranslationsPanelProps> = ({
                       event.preventDefault();
                       onAddTranslation(translation.id);
                     }}
-                    title={`${translation.id} - ${translation.label}`}
+                    title={`${formatTranslationId(translation.id)} - ${translation.label}`}
                   >
                     {translation.label}
                   </a>

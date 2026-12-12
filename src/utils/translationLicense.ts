@@ -3,6 +3,7 @@ import {
   LEGAL_ARTICLE_NOTICES,
   openLegalArticle,
 } from '../help/legalArticles';
+import { formatTranslationId } from './formatTranslationId';
 
 export const LICENSE_UNAVAILABLE_LABEL = 'License details unavailable';
 
@@ -36,5 +37,5 @@ export function formatTranslationLicenseLine(
   id: string,
   meta: Pick<BibleTranslationMeta, 'license'> | null | undefined
 ): string {
-  return `${id} · ${translationLicenseLabel(meta)}`;
+  return `${formatTranslationId(id)} · ${translationLicenseLabel(meta)}`;
 }

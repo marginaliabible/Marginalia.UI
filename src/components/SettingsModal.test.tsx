@@ -6,10 +6,15 @@ jest.mock('./LanguageTagSelector', () => () => null);
 
 const mockGetAppVersion = jest.fn(() => 'v2026.11.00-a1b2c3d');
 const mockGetAppGitSha = jest.fn(() => 'a1b2c3d4e5f67890');
+const mockOpenHelpAccountSync = jest.fn(() => true);
 
 jest.mock('../services/appBuildIdentity', () => ({
   getAppVersion: () => mockGetAppVersion(),
   getAppGitSha: () => mockGetAppGitSha(),
+}));
+
+jest.mock('../help/accountSyncOpener', () => ({
+  openHelpAccountSync: (...args: unknown[]) => mockOpenHelpAccountSync(...args),
 }));
 
 const defaultProps = {
@@ -19,6 +24,10 @@ const defaultProps = {
   handleTranslatorItalicsToggle: jest.fn(),
   translatorParagraphMarks: true,
   handleTranslatorParagraphMarksToggle: jest.fn(),
+  clipboardLinkReference: true,
+  handleClipboardLinkReferenceToggle: jest.fn(),
+  clipboardTranslationInReference: 'non-primary' as const,
+  handleClipboardTranslationInReferenceChange: jest.fn(),
   selectedLanguages: [] as string[],
   handleLanguagesChange: jest.fn(),
   languageOptions: [] as { code: string; count: number }[],
@@ -41,11 +50,31 @@ describe('SettingsModal', () => {
     mockGetAppGitSha.mockReturnValue('a1b2c3d4e5f67890');
   });
 
-  it('points to File Sync > Subscriptions instead of managing sources inline', () => {
+  it('points sources management to File Sync and opens Account Sync from that link', () => {
     renderModal();
 
-    expect(screen.getByText('File Sync > Subscriptions')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'File Sync', hidden: true })).toBeTruthy();
     expect(screen.queryByLabelText('Source URL')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'File Sync', hidden: true }));
+    expect(defaultProps.closeSettingsModal).toHaveBeenCalled();
+    expect(mockOpenHelpAccountSync).toHaveBeenCalled();
+  });
+
+  it('renders Clipboard options and wires their handlers', () => {
+    const handleClipboardLinkReferenceToggle = jest.fn();
+    const handleClipboardTranslationInReferenceChange = jest.fn();
+    renderModal({
+      handleClipboardLinkReferenceToggle,
+      handleClipboardTranslationInReferenceChange,
+    });
+
+    expect(screen.getByText('Clipboard')).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: 'Link to verse in reference', hidden: true }));
+    expect(handleClipboardLinkReferenceToggle).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All', hidden: true }));
+    expect(handleClipboardTranslationInReferenceChange).toHaveBeenCalledWith('all');
   });
 
   it('links beta versions to the release tag and copies the full git sha', async () => {

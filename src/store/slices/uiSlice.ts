@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { FederatedProvider, ThemePreference } from '../../models/bible';
+import type { ClipboardTranslationMode, FederatedProvider, ThemePreference } from '../../models/bible';
 import type { DocumentSubscriptionItem } from '../../models/accountSync';
 import type { ResourceVerseMatchMode } from '../../utils/verseResources';
 import type { OpenDocumentResourceLink, SharedSettings } from '../../models/windowMessages';
@@ -65,6 +65,8 @@ interface UiState {
   theme: ThemePreference;
   translatorItalics: boolean;
   translatorParagraphMarks: boolean;
+  clipboardLinkReference: boolean;
+  clipboardTranslationInReference: ClipboardTranslationMode;
   ready: boolean;
   // Email of the first cloud account ever connected; internal reference only.
   userId: string | null;
@@ -105,9 +107,18 @@ const initialState: UiState = {
   theme: 'light',
   translatorItalics: true,
   translatorParagraphMarks: true,
+  clipboardLinkReference: true,
+  clipboardTranslationInReference: 'non-primary',
   ready: false,
   userId: null
 };
+
+function normalizeClipboardTranslationMode(value: unknown): ClipboardTranslationMode {
+  if (value === 'none' || value === 'all' || value === 'non-primary') {
+    return value;
+  }
+  return 'non-primary';
+}
 
 interface OpenDocumentViewerPayload {
   sourceUrl: string;
@@ -377,6 +388,12 @@ const uiSlice = createSlice({
     setTranslatorParagraphMarks: (state, action: PayloadAction<boolean>) => {
       state.translatorParagraphMarks = action.payload;
     },
+    setClipboardLinkReference: (state, action: PayloadAction<boolean>) => {
+      state.clipboardLinkReference = action.payload;
+    },
+    setClipboardTranslationInReference: (state, action: PayloadAction<ClipboardTranslationMode>) => {
+      state.clipboardTranslationInReference = normalizeClipboardTranslationMode(action.payload);
+    },
     setUserId: (state, action: PayloadAction<string>) => {
       if (!state.userId) {
         state.userId = action.payload;
@@ -406,6 +423,10 @@ const uiSlice = createSlice({
       state.theme = settings.theme;
       state.translatorItalics = settings.translatorItalics;
       state.translatorParagraphMarks = settings.translatorParagraphMarks;
+      state.clipboardLinkReference = settings.clipboardLinkReference;
+      state.clipboardTranslationInReference = normalizeClipboardTranslationMode(
+        settings.clipboardTranslationInReference
+      );
     },
     restoreState: (state, action: PayloadAction<Partial<UiState>>) => {
       // A user ID, once established, must never be replaced by a restore (local or cloud-originated).
@@ -451,6 +472,12 @@ const uiSlice = createSlice({
       if (typeof next.translatorParagraphMarks !== 'boolean') {
         next.translatorParagraphMarks = true;
       }
+      if (typeof next.clipboardLinkReference !== 'boolean') {
+        next.clipboardLinkReference = true;
+      }
+      next.clipboardTranslationInReference = normalizeClipboardTranslationMode(
+        next.clipboardTranslationInReference
+      );
       next.disabledSourceItems = normalizeDisabledSourceItems(next.disabledSourceItems);
       next.resourceTagOverrides = normalizeResourceTagOverrides(next.resourceTagOverrides);
       if (!next.sourceUrlAddedAt || typeof next.sourceUrlAddedAt !== 'object') {
@@ -584,6 +611,8 @@ export const {
   setTheme,
   setTranslatorItalics,
   setTranslatorParagraphMarks,
+  setClipboardLinkReference,
+  setClipboardTranslationInReference,
   setUserId,
   replaceUserId,
   setReady,

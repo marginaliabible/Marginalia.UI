@@ -126,6 +126,10 @@ export interface MarginaliaState {
   translatorItalics?: boolean;
   /** Show translator paragraph marks in opted-in translations (default true). */
   translatorParagraphMarks?: boolean;
+  /** Hyperlink the verse reference when copying to the clipboard (default true). */
+  clipboardLinkReference?: boolean;
+  /** When to append the translation abbreviation to copied verse references (default non-primary). */
+  clipboardTranslationInReference?: ClipboardTranslationMode;
   cloudLinkedAccounts?: LinkedCloudAccount[];
   cloudConfigUpdatedAt?: number;
   cloudConfigLastSyncedAt?: number;
@@ -138,6 +142,9 @@ export interface MarginaliaState {
 }
 
 export type ThemePreference = 'light' | 'dark';
+
+/** How translation abbreviations appear in copied verse references. */
+export type ClipboardTranslationMode = 'none' | 'non-primary' | 'all';
 
 export class SearchMatch {
   constructor(

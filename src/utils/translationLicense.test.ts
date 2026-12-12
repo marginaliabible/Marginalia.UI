@@ -12,6 +12,10 @@ describe('translationLicense', () => {
 
   it('falls back when license metadata is missing', () => {
     expect(translationLicenseLabel(undefined)).toBe(LICENSE_UNAVAILABLE_LABEL);
-    expect(formatTranslationLicenseLine('Est', null)).toBe(`Est · ${LICENSE_UNAVAILABLE_LABEL}`);
+    expect(formatTranslationLicenseLine('Est', null)).toBe(`EST · ${LICENSE_UNAVAILABLE_LABEL}`);
+  });
+
+  it('uppercases short translation ids in the license line', () => {
+    expect(formatTranslationLicenseLine('lit', { license: 'Public Domain' })).toBe('LIT · Public Domain');
   });
 });

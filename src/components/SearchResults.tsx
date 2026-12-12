@@ -12,6 +12,7 @@ import { parseSearchQuery } from '../services/searchQueryParser';
 import { isNewTestamentBook } from '../utils/book-aliases';
 import { useSourcePreferences } from '../hooks/useSourcePreferences';
 import { subscriptionItemFromResource, syncItemFromLibraryDoc } from '../utils/accountSyncTarget';
+import { formatTranslationId } from '../utils/formatTranslationId';
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -385,9 +386,9 @@ const SearchResults: React.FC<SearchResultsProps> = ({ tab, goToReference, onBef
                             {match.translationId && (
                               <span
                                 className="badge text-bg-primary-subtle text-primary-emphasis ms-2"
-                                title={match.translationLabel || match.translationId}
+                                title={match.translationLabel || formatTranslationId(match.translationId)}
                               >
-                                {match.translationId}
+                                {formatTranslationId(match.translationId)}
                               </span>
                             )}
                           </span>

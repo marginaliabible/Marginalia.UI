@@ -84,6 +84,8 @@ export const useWindowStateSync = ({ ready }: { ready: boolean }): void => {
     theme: ui.theme,
     translatorItalics: ui.translatorItalics,
     translatorParagraphMarks: ui.translatorParagraphMarks,
+    clipboardLinkReference: ui.clipboardLinkReference,
+    clipboardTranslationInReference: ui.clipboardTranslationInReference,
   }), [
     ui.translationRecords,
     ui.selectedLanguages,
@@ -96,6 +98,8 @@ export const useWindowStateSync = ({ ready }: { ready: boolean }): void => {
     ui.theme,
     ui.translatorItalics,
     ui.translatorParagraphMarks,
+    ui.clipboardLinkReference,
+    ui.clipboardTranslationInReference,
   ]);
 
   const applySelection = useCallback((selection: SharedSelection) => {

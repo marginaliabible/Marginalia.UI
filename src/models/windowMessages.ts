@@ -1,4 +1,4 @@
-import type { QuickJumpTarget, ThemePreference } from './bible';
+import type { ClipboardTranslationMode, QuickJumpTarget, ThemePreference } from './bible';
 import type { PanelTab, VerseContext } from './tab';
 import type { AccountSyncRevealTarget, DocumentSubscriptionItem } from './accountSync';
 import type { DocumentSyncItem, TranslationRecord } from '../store/slices/uiSlice';
@@ -87,6 +87,8 @@ export interface SharedSettings {
   theme: ThemePreference;
   translatorItalics: boolean;
   translatorParagraphMarks: boolean;
+  clipboardLinkReference: boolean;
+  clipboardTranslationInReference: ClipboardTranslationMode;
 }
 
 export interface SharedSelection {
