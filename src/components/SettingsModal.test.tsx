@@ -14,7 +14,7 @@ jest.mock('../services/appBuildIdentity', () => ({
 }));
 
 jest.mock('../help/accountSyncOpener', () => ({
-  openHelpAccountSync: (...args: unknown[]) => mockOpenHelpAccountSync(...args),
+  openHelpAccountSync: () => mockOpenHelpAccountSync(),
 }));
 
 const defaultProps = {
