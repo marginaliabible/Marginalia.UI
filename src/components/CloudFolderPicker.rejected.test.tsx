@@ -10,13 +10,20 @@ import { __resetToastsForTests, getToasts } from '../services/toastService';
 
 function MockRescanButton({
   documentLabel,
+  fileName,
   processed,
+  ocrApplied,
 }: {
   documentLabel: string;
+  fileName?: string;
   processed: boolean;
+  ocrApplied?: null | 'tesseract' | 'azure';
 }) {
+  const method = ocrApplied === 'tesseract' || ocrApplied === 'azure' || !/\.pdf$/i.test(fileName || documentLabel)
+    ? 'AI'
+    : 'OCR';
   return (
-    <button type="button" disabled={!processed} aria-label={`Rescan ${documentLabel} using OCR`}>
+    <button type="button" disabled={!processed} aria-label={`Rescan ${documentLabel} using ${method}`}>
       <i className="fa-glasses" />
     </button>
   );
@@ -108,6 +115,31 @@ describe('CloudFolderPicker rejected files', () => {
     // Low-verse-ratio rejection must not disable rescan / blow-away reprocess.
     expect(rightPanel.getByRole('button', { name: 'Rescan Thin.pdf using OCR' })).toBeEnabled();
     expect(rightPanel.getByRole('button', { name: 'Blow away and reprocess Thin.pdf' })).toBeEnabled();
+  });
+
+  it('labels AI rescan for a rejected PDF that already ran Tesseract', async () => {
+    render(
+      <CloudFolderPicker
+        sessions={{ google: googleSession, microsoft: null }}
+        initialSelections={selections}
+        providerSyncFilesEnabled={{ google: true, microsoft: false }}
+        linkedProviders={{ google: true, microsoft: false }}
+        focusRequest={null}
+        onSelectionsChange={jest.fn()}
+        onConnectRequested={jest.fn()}
+        cloudSync={cloudSync}
+        rejectedDocumentIds={{ google: new Set(['g-thin']) }}
+        ocrAppliedByDocumentId={new Map([['g-thin', 'tesseract']])}
+      />
+    );
+
+    const rightPanel = within(document.querySelector('.cloud-folder-picker-right') as HTMLElement);
+    fireEvent.click(await rightPanel.findByLabelText('Expand Notes'));
+    await waitFor(() => {
+      expect(rightPanel.getByText('Thin.pdf')).toBeInTheDocument();
+    });
+
+    expect(rightPanel.getByRole('button', { name: 'Rescan Thin.pdf using AI' })).toBeEnabled();
   });
 
   it('shows an unpublished conversion failure with the same greyed upload icon and a friendly toast', async () => {

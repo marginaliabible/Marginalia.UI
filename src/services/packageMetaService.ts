@@ -186,9 +186,15 @@ export function prunePackageMetaCache(keepGenerations: readonly string[]): void 
   writeCacheStore({ entries: next });
 }
 
-export async function fetchPackageMeta(packageUrl: string): Promise<PackageMeta | null> {
+export async function fetchPackageMeta(
+  packageUrl: string,
+  options: { cache?: RequestCache } = {},
+): Promise<PackageMeta | null> {
   try {
-    const response = await fetchStorageAware(`${packageUrl}meta.json`);
+    const response = await fetchStorageAware(
+      `${packageUrl}meta.json`,
+      options.cache ? { cache: options.cache } : {},
+    );
     if (response.status === 404) {
       return null;
     }
@@ -204,10 +210,11 @@ export async function fetchPackageMeta(packageUrl: string): Promise<PackageMeta 
 /**
  * Load package metas for content hashes. Uses localStorage keyed by `generation`
  * (typically library.json.modifiedOn). Missing/404 metas are cached as null for that generation.
+ * Pass `cache: 'no-store'` when meta may have changed under the same content hash (OCR rescan).
  */
 export async function loadPackageMetasByHashes(
   hashes: readonly string[],
-  options: { generation?: string; storageBaseUrl?: string } = {},
+  options: { generation?: string; storageBaseUrl?: string; cache?: RequestCache } = {},
 ): Promise<Map<string, PackageMeta | null>> {
   const generation = String(options.generation ?? '');
   const base = (options.storageBaseUrl || getConfiguredStorageBaseUrl() || DEFAULT_STORAGE_BASE_URL).replace(/\/$/, '');
@@ -232,7 +239,10 @@ export async function loadPackageMetasByHashes(
 
   if (missing.length > 0) {
     await Promise.all(missing.map(async (hash) => {
-      const meta = await fetchPackageMeta(packageUrlForHash(hash, base));
+      const meta = await fetchPackageMeta(
+        packageUrlForHash(hash, base),
+        options.cache ? { cache: options.cache } : {},
+      );
       result.set(hash, meta);
       if (generation) {
         store.entries[cacheEntryKey(generation, hash)] = meta;

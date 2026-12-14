@@ -12,7 +12,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout Marginalia.UI
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -38,6 +38,87 @@ jobs:
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "Next release tag: ${tag} (previous this month: ${last:-none})"
 
+      - name: Resolve notes window
+        id: since
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Latest published UI release timestamp; empty means no lower bound.
+          published_at="$(gh api "repos/${{ github.repository }}/releases" --paginate \
+            --jq '[.[] | select(.tag_name | test("^v")) | select(.draft == false)] | sort_by(.published_at) | reverse | .[0].published_at // empty')"
+          echo "since=${published_at}" >> "$GITHUB_OUTPUT"
+          if [ -n "$published_at" ]; then
+            echo "Collecting #feat/#fix since previous UI release at ${published_at}"
+          else
+            echo "No previous UI release found; collecting all tagged commits on default branches"
+          fi
+
+      - name: Checkout Marginalia.Research
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.Research
+          path: repos/Marginalia.Research
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.Translations
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.Translations
+          path: repos/Marginalia.Translations
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.Help
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.Help
+          path: repos/Marginalia.Help
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.MarkupServer
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.MarkupServer
+          token: ${{ secrets.MARGINALIA_REPO_READ_TOKEN }}
+          path: repos/Marginalia.MarkupServer
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.CloudControlService
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.CloudControlService
+          token: ${{ secrets.MARGINALIA_REPO_READ_TOKEN }}
+          path: repos/Marginalia.CloudControlService
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.UI.Sanctum
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.UI.Sanctum
+          token: ${{ secrets.MARGINALIA_REPO_READ_TOKEN }}
+          path: repos/Marginalia.UI.Sanctum
+          fetch-depth: 0
+
+      - name: Checkout Marginalia.Watchman
+        uses: actions/checkout@v4
+        with:
+          repository: marginaliabible/Marginalia.Watchman
+          token: ${{ secrets.MARGINALIA_REPO_READ_TOKEN }}
+          path: repos/Marginalia.Watchman
+          fetch-depth: 0
+
+      - name: Generate release notes
+        run: |
+          set -euo pipefail
+          chmod +x .github/scripts/generate-release-notes.sh
+          .github/scripts/generate-release-notes.sh \
+            "${{ steps.since.outputs.since }}" \
+            release-notes.md \
+            . \
+            repos
+          echo "----- release-notes.md -----"
+          cat release-notes.md
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +127,7 @@ jobs:
           # other workflows, so we dispatch Deploy production explicitly below.
           gh release create "${{ steps.version.outputs.tag }}" \
             --target "${{ github.sha }}" \
-            --generate-notes \
+            --notes-file release-notes.md \
             --title "${{ steps.version.outputs.tag }}"
 
       - name: Trigger production deploy

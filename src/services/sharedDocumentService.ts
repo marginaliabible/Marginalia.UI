@@ -116,7 +116,12 @@ export async function loadOcrAppliedByHashes(
   storageBaseUrl?: string,
   generation?: string,
 ): Promise<Map<string, PackageOcrApplied>> {
-  const byHash = await loadPackageMetasByHashes(hashes, { storageBaseUrl, generation });
+  // OCR rescan rewrites meta.json under the same content hash; bypass the gateway's long private TTL.
+  const byHash = await loadPackageMetasByHashes(hashes, {
+    storageBaseUrl,
+    generation,
+    cache: 'no-store',
+  });
   const result = new Map<string, PackageOcrApplied>();
   for (const [hash, meta] of byHash) {
     result.set(

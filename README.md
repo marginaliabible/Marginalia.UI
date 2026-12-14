@@ -78,6 +78,8 @@ Pull requests to `main` run `npm test`. In GitHub **Settings → Branches → Br
 
 To cut a production release: run **Actions → Create release** on `main` (manual). It tags `vYYYY.MM.PP` from the UTC calendar month (`v2026.11.00`, then `v2026.11.01`, …), publishes a GitHub Release, and dispatches **Deploy production** (GITHUB_TOKEN-created releases do not cascade `release: published` events). You can also run **Deploy production** manually with a tag input.
 
+Release notes are built from `#feat` / `#fix` lines in commits across Marginalia product repos (UI, Research, Translations, Help, MarkupServer, CloudControlService, Sanctum, Watchman) since the previous UI release. Tag a line in a commit message (start or end; case-insensitive); public repos get a commit link, private repos get a short badge plus an HTML `ref` comment for editors.
+
 Build identity appears in **Settings** (`VITE_APP_VERSION` / `VITE_APP_GIT_SHA`). Prod shows the release tag; beta shows `{latest-v-tag}-{sha7}` (for example `v2026.11.00-a1b2c3d`).
 
 ### One-time Cloudflare / GitHub setup
@@ -86,10 +88,11 @@ Build identity appears in **Settings** (`VITE_APP_VERSION` / `VITE_APP_GIT_SHA`)
 2. Attach custom domains: apex (+ `www` → apex) on prod; `beta.marginaliabible.com` on beta.
 3. Create a GitHub Environment named **`hosted`**:
    - Deployment branches/tags: allow `main` **and** `v*` tags (prod runs on the release tag ref).
-   - **Secrets:** `CLOUDFLARE_API_TOKEN`, `SANCTUM_CHECKOUT_TOKEN` (Contents: Read on `marginaliabible/Marginalia.UI.Sanctum`).
+   - **Secrets:** `CLOUDFLARE_API_TOKEN`.
    - **Variables:** `CLOUDFLARE_ACCOUNT_ID`, `VITE_GOOGLE_CLIENT_ID`, `VITE_MICROSOFT_CLIENT_ID`.
-4. `VITE_AUTH_SERVICE_URL` is hardcoded in the workflows to `https://cloudcontrol.marginaliabible.com/`. Do not set `VITE_STORAGE_PUBLIC_BASE_URL` (defaults to shared `https://storage.marginaliabible.com`). Hosted Marginalia does not set `VITE_GITHUB_CLIENT_ID` (private GitHub library OAuth); forks can uncomment it in the deploy workflows if needed.
-5. Allowlist `https://beta.marginaliabible.com` on the storage gateway Worker and in CCS Lambda `OAUTH_ALLOWED_RETURN_ORIGINS`, then redeploy the Worker / update Lambda env.
+4. Add a **repository** secret `MARGINALIA_REPO_READ_TOKEN` (PAT or fine-grained token with Contents: Read on `Marginalia.UI.Sanctum`, `Marginalia.MarkupServer`, `Marginalia.CloudControlService`, and `Marginalia.Watchman`). Used by **Deploy beta** (Sanctum overlay checkout) and **Create release** (private-repo `#feat` / `#fix` scan).
+5. `VITE_AUTH_SERVICE_URL` is hardcoded in the workflows to `https://cloudcontrol.marginaliabible.com/`. Do not set `VITE_STORAGE_PUBLIC_BASE_URL` (defaults to shared `https://storage.marginaliabible.com`). Hosted Marginalia does not set `VITE_GITHUB_CLIENT_ID` (private GitHub library OAuth); forks can uncomment it in the deploy workflows if needed.
+6. Allowlist `https://beta.marginaliabible.com` on the storage gateway Worker and in CCS Lambda `OAUTH_ALLOWED_RETURN_ORIGINS`, then redeploy the Worker / update Lambda env.
 
 ## License
 

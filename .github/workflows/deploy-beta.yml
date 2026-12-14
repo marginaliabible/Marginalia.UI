@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: marginaliabible/Marginalia.UI.Sanctum
-          token: ${{ secrets.SANCTUM_CHECKOUT_TOKEN }}
+          token: ${{ secrets.MARGINALIA_REPO_READ_TOKEN }}
           path: Marginalia.UI.Sanctum
 
       - name: Set app version
