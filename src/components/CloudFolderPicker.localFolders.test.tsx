@@ -682,7 +682,8 @@ describe('CloudFolderPicker Local Folders right pane', () => {
   });
 
   it('waits for a slow Local listChildren before locating a nested document', async () => {
-    let releaseRoot: (() => void) | null = null;
+    // The Promise executor runs synchronously, so this is assigned before the test continues.
+    let releaseRoot!: () => void;
     const rootGate = new Promise<void>((resolve) => {
       releaseRoot = resolve;
     });
@@ -764,7 +765,7 @@ describe('CloudFolderPicker Local Folders right pane', () => {
     expect(screen.queryByText('1964-7 Review.pdf')).not.toBeInTheDocument();
     expect(getToasts().some((toast) => /Unable to locate that document/i.test(toast.message))).toBe(false);
 
-    releaseRoot?.();
+    releaseRoot();
 
     expect(await screen.findByText('1964-7 Review.pdf')).toBeInTheDocument();
     expect(getToasts().some((toast) => /Unable to locate that document/i.test(toast.message))).toBe(false);
