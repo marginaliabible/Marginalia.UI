@@ -11,6 +11,7 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: hosted
     steps:
       - name: Checkout Marginalia.UI
         uses: actions/checkout@v4
