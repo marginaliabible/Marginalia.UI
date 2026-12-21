@@ -44,6 +44,22 @@
   max-width: 40ch;
 }
 
+.viewer-page-jump-input {
+  min-width: 0;
+  padding-block: 0.15rem;
+  padding-inline: 0.25rem;
+  text-align: center;
+}
+
+.viewer-page-jump-go {
+  padding-inline: 0.45rem;
+}
+
+.viewer-page-jump-label {
+  line-height: 1.2;
+  cursor: pointer;
+}
+
 .pdf-viewer-stage {
   position: relative;
   min-height: 0;

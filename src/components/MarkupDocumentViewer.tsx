@@ -16,6 +16,7 @@ import { extractPageSizeRules, PAGE_SIZE_MIN_PX } from '../utils/extractPageSize
 import { sanctumPlugin } from '@marginalia/sanctum';
 import AccountSyncLocateButton from './AccountSyncLocateButton';
 import DocumentPopoutButton from './DocumentPopoutButton';
+import ViewerPageJump from './ViewerPageJump';
 import ViewerZoomControls from './ViewerZoomControls';
 
 const SanctumDocumentToolbarExtras = sanctumPlugin.DocumentToolbarExtras;
@@ -1000,6 +1001,9 @@ ${options.bodyHtml}
           pageContainer.addEventListener('wheel', cancelPendingScrollFromUser, { passive: true });
           pageContainer.addEventListener('touchstart', cancelPendingScrollFromUser, { passive: true });
           pageContainer.addEventListener('pointerdown', cancelPendingScrollFromUser, { passive: true });
+          // pdf2htmlEX is constructed with key_handler:false, so PageUp/Down/arrows do
+          // nothing unless we scroll page-container ourselves when this frame has focus
+          // (including after Escape restores focus from the page-jump field).
           document.addEventListener('keydown', function (event) {
             var key = event.key;
             if (
@@ -1008,6 +1012,37 @@ ${options.bodyHtml}
             ) {
               cancelPendingScrollFromUser();
             }
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+              return;
+            }
+            var target = event.target;
+            if (
+              target
+              && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+            ) {
+              return;
+            }
+            var line = 40;
+            var page = Math.max(40, pageContainer.clientHeight - 24);
+            var nextTop = null;
+            if (key === 'ArrowDown') {
+              nextTop = pageContainer.scrollTop + line;
+            } else if (key === 'ArrowUp') {
+              nextTop = pageContainer.scrollTop - line;
+            } else if (key === 'PageDown' || (key === ' ' && !event.shiftKey)) {
+              nextTop = pageContainer.scrollTop + page;
+            } else if (key === 'PageUp' || (key === ' ' && event.shiftKey)) {
+              nextTop = pageContainer.scrollTop - page;
+            } else if (key === 'Home') {
+              nextTop = 0;
+            } else if (key === 'End') {
+              nextTop = pageContainer.scrollHeight;
+            }
+            if (nextTop === null) {
+              return;
+            }
+            pageContainer.scrollTop = nextTop;
+            event.preventDefault();
           });
           try {
             var openedObserver = new MutationObserver(function (mutations) {
@@ -1764,6 +1799,63 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
     onZoomTo: zoomTo,
   });
 
+  // Some hosts (embedded browsers) deliver keys to the parent even when the iframe
+  // is document.activeElement. Mirror the iframe's scroll-key handler here.
+  useEffect(() => {
+    if (!pdfViewer.isOpen || pdfViewer.kind !== 'markup') {
+      return;
+    }
+    const hostWindow = stageRef.current?.ownerDocument.defaultView ?? window;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const frame = iframeRef.current;
+      if (!frame || hostWindow.document.activeElement !== frame) {
+        return;
+      }
+      const key = event.key;
+      if (
+        key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'PageDown' && key !== 'PageUp'
+        && key !== 'Home' && key !== 'End' && key !== ' '
+      ) {
+        return;
+      }
+      let pageContainer: HTMLElement | null = null;
+      try {
+        pageContainer = frame.contentDocument?.getElementById('page-container') ?? null;
+      } catch {
+        return;
+      }
+      if (!pageContainer) {
+        return;
+      }
+      const line = 40;
+      const page = Math.max(40, pageContainer.clientHeight - 24);
+      let nextTop: number | null = null;
+      if (key === 'ArrowDown') {
+        nextTop = pageContainer.scrollTop + line;
+      } else if (key === 'ArrowUp') {
+        nextTop = pageContainer.scrollTop - line;
+      } else if (key === 'PageDown' || (key === ' ' && !event.shiftKey)) {
+        nextTop = pageContainer.scrollTop + page;
+      } else if (key === 'PageUp' || (key === ' ' && event.shiftKey)) {
+        nextTop = pageContainer.scrollTop - page;
+      } else if (key === 'Home') {
+        nextTop = 0;
+      } else if (key === 'End') {
+        nextTop = pageContainer.scrollHeight;
+      }
+      if (nextTop === null) {
+        return;
+      }
+      pageContainer.scrollTop = nextTop;
+      event.preventDefault();
+    };
+    hostWindow.addEventListener('keydown', onKeyDown);
+    return () => hostWindow.removeEventListener('keydown', onKeyDown);
+  }, [pdfViewer.isOpen, pdfViewer.kind]);
+
   if (!pdfViewer.isOpen || pdfViewer.kind !== 'markup') {
     return null;
   }
@@ -1800,9 +1892,13 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
             <SanctumDocumentToolbarExtras syncItem={pdfViewer.syncItem} documentLabel={title} />
           )}
 
-          <span className="small text-body-secondary">
-            Page {pageCount > 0 ? activePage : '-'}{pageCount > 0 ? ` / ${pageCount}` : ''}
-          </span>
+          <ViewerPageJump
+            page={activePage}
+            pageCount={pageCount}
+            enabled={pdfViewer.isOpen && pdfViewer.kind === 'markup'}
+            focusTargetRef={iframeRef}
+            onGoToPage={(nextPage) => dispatch(setPdfViewerPage(nextPage))}
+          />
 
           <ViewerZoomControls
             scale={scale}

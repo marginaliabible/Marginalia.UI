@@ -28,6 +28,7 @@ import { clampScale, stepScale } from '../utils/viewerZoom';
 import { sanctumPlugin } from '@marginalia/sanctum';
 import AccountSyncLocateButton from './AccountSyncLocateButton';
 import DocumentPopoutButton from './DocumentPopoutButton';
+import ViewerPageJump from './ViewerPageJump';
 import ViewerZoomControls from './ViewerZoomControls';
 
 const SanctumDocumentToolbarExtras = sanctumPlugin.DocumentToolbarExtras;
@@ -653,9 +654,13 @@ const PdfViewerPane: React.FC<PdfViewerPaneProps> = ({ onScriptureReferenceOpen 
             <SanctumDocumentToolbarExtras syncItem={pdfViewer.syncItem} documentLabel={title} />
           )}
 
-          <span className="small text-body-secondary">
-            Page {pageCount > 0 ? activePage : '-'}{pageCount > 0 ? ` / ${pageCount}` : ''}
-          </span>
+          <ViewerPageJump
+            page={activePage}
+            pageCount={pageCount}
+            enabled={pdfViewer.isOpen && pdfViewer.kind !== 'markup'}
+            focusTargetRef={stageRef}
+            onGoToPage={(nextPage) => dispatch(setPdfViewerPage(nextPage))}
+          />
 
           <button
             type="button"
