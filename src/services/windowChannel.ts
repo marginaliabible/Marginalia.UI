@@ -52,6 +52,21 @@ const openWindowByName = (name: string): Window | null => (
   typeof window === 'undefined' ? null : window.open('', name)
 );
 
+const sameOpenDocument = (
+  left: WindowInfo['openDocument'],
+  right: WindowInfo['openDocument']
+): boolean => {
+  if (left === right) {
+    return true;
+  }
+  if (!left || !right) {
+    return !left && !right;
+  }
+  return left.sourceUrl === right.sourceUrl
+    && (left.resourceLink?.doc ?? null) === (right.resourceLink?.doc ?? null)
+    && (left.resourceLink?.lib ?? null) === (right.resourceLink?.lib ?? null);
+};
+
 const isLiveWindow = (candidate: Window | null | undefined, id: string): boolean => {
   try {
     return Boolean(candidate && !candidate.closed && candidate.__marginaliaWindowId === id);
@@ -106,6 +121,7 @@ export class WindowChannel {
       label: null,
       windowName: windowNameFor(type, id),
       openerId: null,
+      openDocument: null,
     };
   }
 
@@ -177,13 +193,14 @@ export class WindowChannel {
     this.emitRegistry();
   }
 
-  update(next: Partial<Pick<WindowInfo, 'label'>>): void {
+  update(next: Partial<Pick<WindowInfo, 'label' | 'openDocument'>>): void {
     const label = next.label !== undefined ? next.label : this.info.label;
-    if (label === this.info.label) {
+    const openDocument = next.openDocument !== undefined ? next.openDocument : this.info.openDocument;
+    if (label === this.info.label && sameOpenDocument(openDocument, this.info.openDocument)) {
       return;
     }
 
-    this.info = { ...this.info, label };
+    this.info = { ...this.info, label, openDocument };
     this.post({ type: 'announce', info: this.info });
   }
 
@@ -327,7 +344,11 @@ export class WindowChannel {
     }
 
     if (message.type === 'hello' || message.type === 'announce') {
-      this.windows.set(message.from, { ...message.info, id: message.from });
+      this.windows.set(message.from, {
+        ...message.info,
+        id: message.from,
+        openDocument: message.info.openDocument ?? null,
+      });
       const openerChanged = this.refreshOpenerId();
       this.emitRegistry();
       if (message.type === 'hello' || openerChanged) {

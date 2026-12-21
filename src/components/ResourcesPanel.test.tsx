@@ -6,6 +6,7 @@ import type { PanelTab } from '../models/tab';
 import type { VerseResourcesPayload } from '../services/bibleService';
 import { EMPTY_SOURCE_PREFERENCES } from '../utils/sourceSubscriptions';
 import { REOPEN_DOCUMENT_LINK_EVENT } from '../App';
+import { useChannelWindows } from '../services/windowChannel';
 
 jest.mock('../hooks/useDocumentScriptureNavigation', () => ({
   useRevealVerseSelectionInBible: () => jest.fn(),
@@ -26,6 +27,10 @@ jest.mock('../hooks/useResourceTagColors', () => ({
   useResourceTagColors: jest.fn(() => new Map()),
 }));
 
+jest.mock('../services/windowChannel', () => ({
+  useChannelWindows: jest.fn(() => []),
+}));
+
 const resourcesTab: PanelTab = {
   id: 'tab-resources-1',
   type: 'resources',
@@ -39,6 +44,7 @@ const resourcesTab: PanelTab = {
 describe('ResourcesPanel visibility gating', () => {
   beforeEach(() => {
     (useAppDispatch as unknown as jest.Mock).mockReturnValue(jest.fn());
+    (useChannelWindows as jest.Mock).mockReturnValue([]);
     (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
       selector({
         ui: {
@@ -113,6 +119,7 @@ describe('ResourcesPanel page links', () => {
   beforeEach(() => {
     dispatch.mockReset();
     (useAppDispatch as unknown as jest.Mock).mockReturnValue(dispatch);
+    (useChannelWindows as jest.Mock).mockReturnValue([]);
     (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
       selector({
         ui: {
@@ -301,6 +308,7 @@ describe('ResourcesPanel multi-verse selection', () => {
   beforeEach(() => {
     dispatch.mockReset();
     (useAppDispatch as unknown as jest.Mock).mockReturnValue(dispatch);
+    (useChannelWindows as jest.Mock).mockReturnValue([]);
     (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
       selector({
         ui: {
@@ -431,6 +439,74 @@ describe('ResourcesPanel multi-verse selection', () => {
             matchRaws: [],
             focusNonce: 1,
             resourceLink: { doc: 'abcd' },
+          },
+        },
+        bible: { currentBible: null, isPanelDetached: false },
+      })
+    ));
+    (bibleService.getResourcesForVerse as jest.Mock).mockResolvedValue(documentPayload(1, [{
+      libraryId: 'cloud',
+      libraryLabel: 'Google Drive',
+      documentId: 'drive-file-id',
+      title: 'Synced Notes',
+      tags: [],
+      pages: [7],
+      pageLinks: [{
+        page: 7,
+        url: 'https://storage.example.com/documents/ab/cd/abcd/pages/',
+        viewer: 'markup',
+      }],
+      hash: 'abcd',
+      link: { doc: 'abcd' },
+    }, {
+      libraryId: 'publisher',
+      libraryLabel: 'Publisher',
+      documentId: 'other',
+      title: 'Other Notes',
+      tags: [],
+      pages: [3],
+      pageLinks: [{ page: 3, url: 'https://example.com/other.pdf', viewer: 'pdf' }],
+      link: { doc: 'other', lib: 'pub' },
+    }]));
+
+    const { findByText, container } = render(<ResourcesPanel tab={resourcesTab} isActive={true} />);
+    expect(await findByText('Synced Notes')).toBeTruthy();
+
+    const selected = container.querySelectorAll('.resource-document.is-selected');
+    expect(selected).toHaveLength(1);
+    expect(selected[0]?.textContent).toContain('Synced Notes');
+  });
+
+  it('highlights a document open in a peer window when the local viewer is closed', async () => {
+    (useChannelWindows as jest.Mock).mockReturnValue([{
+      id: 'doc-window',
+      type: 'document',
+      lastFocusedAt: 10,
+      label: 'Synced Notes',
+      windowName: 'marginalia-document-doc-window',
+      openerId: 'bible',
+      openDocument: {
+        sourceUrl: 'https://storage.example.com/documents/ab/cd/abcd/pages/index.html',
+        resourceLink: { doc: 'abcd' },
+      },
+    }]);
+    (useAppSelector as unknown as jest.Mock).mockImplementation((selector: (state: unknown) => unknown) => (
+      selector({
+        ui: {
+          sourceUrls: [],
+          resourceHiddenTags: [],
+          resourceVerseMatchMode: 'all',
+          translatorItalics: true,
+          translatorParagraphMarks: true,
+          pdfViewer: {
+            isOpen: false,
+            kind: 'pdf',
+            sourceUrl: null,
+            title: null,
+            page: 1,
+            matchRaws: [],
+            focusNonce: 0,
+            resourceLink: null,
           },
         },
         bible: { currentBible: null, isPanelDetached: false },

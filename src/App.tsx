@@ -108,6 +108,7 @@ import { useDocumentPopoutWindow, usePopoutBoundsTracking } from './hooks/useDoc
 import { useWindowCommandHandler } from './hooks/useWindowCommandHandler';
 import { isDocumentWindow, isPanelWindow } from './services/windowChannel';
 import { routeInteraction } from './services/windowRouting';
+import { toOpenDocumentPresence } from './models/windowMessages';
 import { beginGitHubAuthorization, initializeGitHubAuthFlow } from './services/githubAuthFlowService';
 import {
   computeDisabledTranslationIds,
@@ -227,7 +228,16 @@ function App() {
 
   useDocumentTitle(isPanelWindow);
   const windowLabel = useWindowLabel(isPanelWindow);
-  useWindowRegistry({ label: windowLabel });
+  const openDocumentPresence = useMemo(
+    () => (pdfViewer.isOpen && pdfViewer.sourceUrl
+      ? toOpenDocumentPresence({
+        sourceUrl: pdfViewer.sourceUrl,
+        resourceLink: pdfViewer.resourceLink,
+      })
+      : null),
+    [pdfViewer.isOpen, pdfViewer.sourceUrl, pdfViewer.resourceLink]
+  );
+  useWindowRegistry({ label: windowLabel, openDocument: openDocumentPresence });
   useWindowStateSync({ ready });
   useDocumentPopoutWindow({ ready });
   usePopoutBoundsTracking();

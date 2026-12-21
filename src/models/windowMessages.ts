@@ -19,6 +19,8 @@ export interface WindowInfo {
   windowName: string;
   /** The channel id of the window that opened this one; windows sharing an opener can look each other up by name. */
   openerId: string | null;
+  /** Document currently open in this window's viewer, if any; peers use this for Resources highlighting. */
+  openDocument: OpenDocumentPresence | null;
 }
 
 export interface OpenVerseTabsPayload {
@@ -42,6 +44,12 @@ export interface OpenDocumentResourceLink {
   lib?: string;
 }
 
+/** Enough for Resources to highlight the open document without the full viewer payload. */
+export interface OpenDocumentPresence {
+  sourceUrl: string;
+  resourceLink?: OpenDocumentResourceLink | null;
+}
+
 export interface OpenDocumentPayload {
   sourceUrl: string;
   title?: string;
@@ -54,6 +62,17 @@ export interface OpenDocumentPayload {
   /** When set, Resources can highlight this document without relying on viewer URLs. */
   resourceLink?: OpenDocumentResourceLink | null;
 }
+
+export const toOpenDocumentPresence = (
+  viewer: Pick<OpenDocumentPayload, 'sourceUrl' | 'resourceLink'> | null | undefined
+): OpenDocumentPresence | null => (
+  viewer?.sourceUrl
+    ? {
+      sourceUrl: viewer.sourceUrl,
+      ...(viewer.resourceLink ? { resourceLink: viewer.resourceLink } : {}),
+    }
+    : null
+);
 
 export interface StartHelpTourPayload {
   tourId: string;

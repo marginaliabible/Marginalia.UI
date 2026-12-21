@@ -4,8 +4,9 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setResourceHiddenTags, setResourceVerseMatchMode } from '../store/slices/uiSlice';
 import { bibleService, type VerseResourcesPayload } from '../services/bibleService';
 import { assignHashWithoutScroll, buildDocumentLinkRoute, REOPEN_DOCUMENT_LINK_EVENT } from '../App';
-import type { OpenDocumentResourceLink } from '../models/windowMessages';
+import type { OpenDocumentResourceLink, WindowInfo } from '../models/windowMessages';
 import type { ResourceDocumentLinkKey } from '../services/resourceLibraryService';
+import { useChannelWindows } from '../services/windowChannel';
 import { TAG_COLOR_PALETTE } from '../utils/resourceTagColors';
 import { useResourceTagColors } from '../hooks/useResourceTagColors';
 import { versesFromContext } from '../utils/selectedVerseContext';
@@ -40,6 +41,11 @@ const ResourcesPanel: React.FC<ResourcesPanelProps> = ({ tab, isActive, onBefore
     translatorParagraphMarks,
   } = useAppSelector((state) => state.ui);
   const { currentBible } = useAppSelector((state) => state.bible);
+  const peerWindows = useChannelWindows();
+  const highlightViewer = useMemo(
+    () => resolveResourceHighlightViewer(pdfViewer, peerWindows),
+    [pdfViewer, peerWindows]
+  );
   const revealInBible = useRevealVerseSelectionInBible();
   const sourcePreferences = useSourcePreferences();
   const verseMarkupSettings = useMemo(() => ({
@@ -347,9 +353,9 @@ const ResourcesPanel: React.FC<ResourcesPanelProps> = ({ tab, isActive, onBefore
                   {groupedDocuments.map((document, documentIndex) => {
                     const isSelected = isResourceDocumentOpen(
                       document,
-                      pdfViewer.isOpen,
-                      pdfViewer.sourceUrl,
-                      pdfViewer.resourceLink
+                      highlightViewer.isOpen,
+                      highlightViewer.sourceUrl,
+                      highlightViewer.resourceLink
                     );
 
                     return (
@@ -496,6 +502,41 @@ function isResourceDocumentOpen(
     return true;
   }
   return Boolean(sourceUrl && document.pageLinks.some((link) => pageLinkMatchesViewerUrl(link, sourceUrl)));
+}
+
+/** Prefers this window's viewer; otherwise the most recently focused peer that still has one open. */
+function resolveResourceHighlightViewer(
+  local: {
+    isOpen: boolean;
+    sourceUrl: string | null;
+    resourceLink: OpenDocumentResourceLink | null;
+  },
+  peers: readonly WindowInfo[]
+): {
+  isOpen: boolean;
+  sourceUrl: string | null;
+  resourceLink: OpenDocumentResourceLink | null;
+} {
+  if (local.isOpen) {
+    return local;
+  }
+
+  const remote = peers
+    .filter((entry) => entry.openDocument?.sourceUrl)
+    .reduce<WindowInfo | null>(
+      (best, entry) => (!best || entry.lastFocusedAt > best.lastFocusedAt ? entry : best),
+      null
+    )?.openDocument;
+
+  if (!remote?.sourceUrl) {
+    return { isOpen: false, sourceUrl: null, resourceLink: null };
+  }
+
+  return {
+    isOpen: true,
+    sourceUrl: remote.sourceUrl,
+    resourceLink: remote.resourceLink ?? null,
+  };
 }
 
 function pickReadableTextColor(color: string): string {

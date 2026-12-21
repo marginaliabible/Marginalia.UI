@@ -28,7 +28,7 @@ describe('WindowChannel registry', () => {
     expect(panel.getWindows()).toEqual([]);
   });
 
-  it('only announces label changes', () => {
+  it('only announces label or open-document changes', () => {
     const bus = new FakeWindowBus();
     const bible = bus.createWindow('bible');
     const other = bus.createWindow('other');
@@ -40,6 +40,15 @@ describe('WindowChannel registry', () => {
 
     bible.update({ label: 'Romans 10:12' });
     expect(listener).toHaveBeenCalledTimes(1);
+
+    bible.update({ openDocument: { sourceUrl: 'https://example.com/notes.pdf', resourceLink: { doc: 'abcd' } } });
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(other.getWindows()[0]).toMatchObject({
+      openDocument: { sourceUrl: 'https://example.com/notes.pdf', resourceLink: { doc: 'abcd' } },
+    });
+
+    bible.update({ openDocument: { sourceUrl: 'https://example.com/notes.pdf', resourceLink: { doc: 'abcd' } } });
+    expect(listener).toHaveBeenCalledTimes(2);
   });
 
   it('ignores messages addressed to another window', () => {
@@ -279,6 +288,7 @@ describe('watchForLastRegularWindow', () => {
     label: null,
     windowName: `marginalia-tab-${id}`,
     openerId: null,
+    openDocument: null,
   });
 
   function createRegistry(initial: WindowInfo[]) {
@@ -293,6 +303,7 @@ describe('watchForLastRegularWindow', () => {
         label: null,
         windowName: PANEL_WINDOW_NAME,
         openerId: null,
+        openDocument: null,
       }),
       subscribe: (listener: () => void) => {
         listeners.add(listener);
