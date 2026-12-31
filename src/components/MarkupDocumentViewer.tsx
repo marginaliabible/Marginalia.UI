@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setPdfViewerPage } from '../store/slices/uiSlice';
 import { buildMarkupDocumentShellUrl } from '../utils/resourceLibraryConfig';
 import { findTopVisiblePageIndexInContainer } from '../utils/viewerTopPage';
+import { resolveDocumentRender, type DocumentFetch } from '../services/documentRenderService';
 import { fetchStorageAware } from '../services/storageAuthenticatedFetch';
 import { useOpenDocumentScriptureReference } from '../hooks/useDocumentScriptureNavigation';
 import { useBackToVerses } from '../hooks/useDocumentPopout';
@@ -260,7 +261,8 @@ async function materializePages(
   pageUrls: string[],
   storageOrigin: string,
   assetBlobs: Map<string, string>,
-  blobUrls: string[]
+  blobUrls: string[],
+  fetchDocument: DocumentFetch
 ): Promise<Map<string, string>> {
   const uniqueUrls = Array.from(new Set(pageUrls.filter(Boolean)));
   if (uniqueUrls.length === 0) {
@@ -269,7 +271,7 @@ async function materializePages(
 
   const pageHtmlByUrl = new Map<string, string>();
   await Promise.all(uniqueUrls.map(async (pageUrl) => {
-    const response = await fetchStorageAware(pageUrl);
+    const response = await fetchDocument(pageUrl);
     if (!response.ok) {
       throw new Error(`Failed to load page (${response.status}): ${pageUrl}`);
     }
@@ -307,7 +309,8 @@ async function materializeMarkupDocument(
   bodyHtml: string,
   pagesBaseUrl: string,
   documentCssUrl: string | null,
-  initialPageIndex: number
+  initialPageIndex: number,
+  fetchDocument: DocumentFetch
 ): Promise<{
   bodyHtml: string;
   documentCssText: string;
@@ -324,7 +327,7 @@ async function materializeMarkupDocument(
 
   let documentCssText = '';
   if (documentCssUrl) {
-    const cssResponse = await fetchStorageAware(documentCssUrl);
+    const cssResponse = await fetchDocument(documentCssUrl);
     if (!cssResponse.ok) {
       throw new Error(`Failed to load document.css (${cssResponse.status})`);
     }
@@ -347,7 +350,7 @@ async function materializeMarkupDocument(
   const windowUrls = pageWindowIndices(initialPageIndex, pageUrls.length)
     .map((index) => pageUrls[index])
     .filter((url): url is string => Boolean(url));
-  const pageBlobs = await materializePages(windowUrls, storageOrigin, assetBlobs, blobUrls);
+  const pageBlobs = await materializePages(windowUrls, storageOrigin, assetBlobs, blobUrls, fetchDocument);
 
   // Always keep the storage URL; only attach a blob data-page-url for pages we fetched.
   const rewrittenBody = withAbsoluteUrls.replace(/\bdata-page-url=(["'])([^"']+)\1/gi, (_full, quote: string, rawUrl: string) => {
@@ -1234,6 +1237,7 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
   const assetBlobsRef = useRef<Map<string, string>>(new Map());
   const storageOriginRef = useRef('');
   const pagesBaseUrlRef = useRef('');
+  const fetchDocumentRef = useRef<DocumentFetch>((url) => fetchStorageAware(url));
   const materializingPagesRef = useRef<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1354,7 +1358,8 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
         neededUrls,
         storageOrigin,
         assetBlobsRef.current,
-        pageBlobUrlsRef.current
+        pageBlobUrlsRef.current,
+        fetchDocumentRef.current
       );
       for (const [pageUrl, blobUrl] of newBlobs) {
         pageBlobsRef.current.set(pageUrl, blobUrl);
@@ -1440,7 +1445,11 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
 
     void (async () => {
       try {
-        const response = await fetchStorageAware(shellUrl);
+        const { fetch: fetchDocument } = await resolveDocumentRender(shellUrl);
+        if (cancelled) {
+          return;
+        }
+        const response = await fetchDocument(shellUrl);
         if (!response.ok) {
           throw new Error(`Failed to load document shell (${response.status})`);
         }
@@ -1455,7 +1464,8 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
           bodyHtml,
           pagesBaseUrl,
           documentCssUrl,
-          initialPageIndex
+          initialPageIndex,
+          fetchDocument
         );
         if (cancelled) {
           for (const url of materialized.blobUrls) {
@@ -1468,6 +1478,7 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
         pageBlobsRef.current = materialized.pageBlobs;
         assetBlobsRef.current = materialized.assetBlobs;
         storageOriginRef.current = materialized.storageOrigin;
+        fetchDocumentRef.current = fetchDocument;
         setSrcDoc(buildViewerSrcDoc({
           pagesBaseUrl,
           documentCssText: materialized.documentCssText,
@@ -1733,6 +1744,7 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
     let cancelled = false;
     const books = currentBible.books;
     const pagesBaseUrl = pagesBaseUrlRef.current || null;
+    const fetchDocument = fetchDocumentRef.current;
 
     const applyLinksToReadyPages = async () => {
       if (cancelled) {
@@ -1758,6 +1770,7 @@ const MarkupDocumentViewer: React.FC<MarkupDocumentViewerProps> = ({ onScripture
           books,
           pagesBaseUrl,
           pageText,
+          fetchDocument,
         });
 
         if (cancelled) {

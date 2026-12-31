@@ -2,12 +2,14 @@ import { getCanonicalBookName } from '../utils/book-aliases';
 import { canonicalBookFromRefToken } from '../utils/osisBookCodes';
 import { buildPageVersesJsonUrl, parsePageVerseEntries, parseReferenceRef } from '../utils/pageVerseReferences';
 import { buildMarkupDocumentShellUrl } from '../utils/resourceLibraryConfig';
+import { resolveDocumentRender } from './documentRenderService';
 import {
   fetchPackageMeta,
   loadPackageMetasByHashes,
+  type PackageMeta,
   type PackageOcrApplied,
 } from './packageMetaService';
-import { fetchStorageAware, isStorageGatewayUrl } from './storageAuthenticatedFetch';
+import { isStorageGatewayUrl } from './storageAuthenticatedFetch';
 import { getConfiguredStorageBaseUrl } from './storageEnv';
 
 export type { PackageOcrApplied } from './packageMetaService';
@@ -66,9 +68,10 @@ export async function findSharedDocument(
   const pagesUrl = `${packageUrl}pages/`;
   const shellUrl = buildMarkupDocumentShellUrl(pagesUrl);
 
+  const render = await resolveDocumentRender(shellUrl);
   let response: Response;
   try {
-    response = await fetchStorageAware(shellUrl);
+    response = await render.fetch(shellUrl);
   } catch {
     return { status: 'error' };
   }
@@ -84,16 +87,22 @@ export async function findSharedDocument(
   }
 
   const shellHtml = await response.text().catch(() => '');
-  const title = await resolveTitle({ packageUrl, shellHtml }).catch(() => SHARED_DOCUMENT_FALLBACK_TITLE);
+  const title = resolveTitle === resolveSharedDocumentTitle && render.meta !== undefined
+    ? titleFromMetaOrContent(render.meta, shellHtml)
+    : await resolveTitle({ packageUrl, shellHtml }).catch(() => SHARED_DOCUMENT_FALLBACK_TITLE);
   return { status: 'found', pagesUrl, shellUrl, title };
 }
 
 /** Package `meta.json` first, then whatever the rendered content names itself, else a generic title. */
 export const resolveSharedDocumentTitle: SharedDocumentTitleResolver = async ({ packageUrl, shellHtml }) => (
-  await readPackageMetaTitle(packageUrl)
-  ?? readContentTitle(shellHtml)
-  ?? SHARED_DOCUMENT_FALLBACK_TITLE
+  titleFromMetaOrContent(await fetchPackageMeta(packageUrl), shellHtml)
 );
+
+function titleFromMetaOrContent(meta: PackageMeta | null, shellHtml: string): string {
+  return cleanTitle(meta?.title)
+    ?? readContentTitle(shellHtml)
+    ?? SHARED_DOCUMENT_FALLBACK_TITLE;
+}
 
 /** `{ "title": string, "pageCount"?: number, "ocrApplied"?: ... }`; a missing file (404) is expected. */
 export async function readPackageMetaTitle(packageUrl: string): Promise<string | null> {
@@ -116,7 +125,7 @@ export async function loadOcrAppliedByHashes(
   storageBaseUrl?: string,
   generation?: string,
 ): Promise<Map<string, PackageOcrApplied>> {
-  // OCR rescan rewrites meta.json under the same content hash; bypass the gateway's long private TTL.
+  // OCR rescan rewrites meta.json under the same content hash; bypass the gateway's private TTL.
   const byHash = await loadPackageMetasByHashes(hashes, {
     storageBaseUrl,
     generation,
@@ -172,7 +181,9 @@ export async function findSharedDocumentPageRaws(
   const verses = new Set(reference.verses);
 
   try {
-    const response = await fetchStorageAware(buildPageVersesJsonUrl(pagesUrl, page));
+    const versesUrl = buildPageVersesJsonUrl(pagesUrl, page);
+    const render = await resolveDocumentRender(versesUrl);
+    const response = await render.fetch(versesUrl);
     if (!response.ok) {
       return [];
     }

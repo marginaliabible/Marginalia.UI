@@ -18,8 +18,10 @@ export async function loadPageScriptureReferences(options: {
   books: readonly BibleBook[];
   pagesBaseUrl: string | null;
   pageText: string;
+  /** Render-pinned fetch for the open document; defaults to plain storage fetch. */
+  fetchDocument?: (url: string) => Promise<Response>;
 }): Promise<DocumentScriptureReference[]> {
-  const { pageNumber, books, pagesBaseUrl, pageText } = options;
+  const { pageNumber, books, pagesBaseUrl, pageText, fetchDocument = fetchStorageAware } = options;
   if (!books.length) {
     return [];
   }
@@ -27,7 +29,7 @@ export async function loadPageScriptureReferences(options: {
   if (pagesBaseUrl) {
     try {
       const versesUrl = buildPageVersesJsonUrl(pagesBaseUrl, pageNumber);
-      const response = await fetchStorageAware(versesUrl);
+      const response = await fetchDocument(versesUrl);
       if (response.ok) {
         const payload = await response.json();
         const fromJson = groupPageVerseEntries(parsePageVerseEntries(payload), books);

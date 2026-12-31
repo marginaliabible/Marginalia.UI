@@ -91,6 +91,20 @@ describe('sharedDocumentService', () => {
       expect(fetchMock).toHaveBeenCalledWith(`${PACKAGE_URL}pages/index.html?r=${DOCUMENT_RENDER_EPOCH}`, expect.objectContaining({ credentials: 'include' }));
     });
 
+    it('loads the shell for the current render and reuses meta.json for the title', async () => {
+      routes[shellPath] = () => htmlResponse(200, '');
+      routes[`/documents/01/23/${HASH}/meta.json`] = () => jsonResponse(200, {
+        title: 'Rescanned',
+        stage: 'completed',
+        renderVersion: 'abc123',
+      });
+      await expect(findSharedDocument(HASH, [])).resolves.toEqual(expect.objectContaining({ title: 'Rescanned' }));
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+        `${PACKAGE_URL}meta.json`,
+        `${PACKAGE_URL}pages/index.html?r=${DOCUMENT_RENDER_EPOCH}.abc123`,
+      ]);
+    });
+
     it('falls back to the generic title when the resolver fails', async () => {
       routes[shellPath] = () => htmlResponse(200, '');
       const result = await findSharedDocument(HASH, [], () => Promise.reject(new Error('boom')));

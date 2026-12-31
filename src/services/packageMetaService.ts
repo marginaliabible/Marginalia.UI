@@ -25,6 +25,8 @@ export interface PackageMeta {
   stage?: string;
   ocrApplied?: PackageOcrApplied;
   printedPageOffset?: number;
+  /** Changes with every completed conversion of this package. Absent on older packages. */
+  renderVersion?: string;
   chapters?: ResourceDocumentChapter[];
 }
 
@@ -92,6 +94,10 @@ export function parsePackageMeta(value: unknown): PackageMeta | null {
   }
   if (typeof value['printedPageOffset'] === 'number' && Number.isFinite(value['printedPageOffset'])) {
     meta.printedPageOffset = Math.trunc(value['printedPageOffset']);
+  }
+  const renderVersion = readString(value['renderVersion']);
+  if (renderVersion) {
+    meta.renderVersion = renderVersion;
   }
   const chapters = readChapters(value['chapters']);
   if (chapters) {
@@ -184,6 +190,30 @@ export function prunePackageMetaCache(keepGenerations: readonly string[]): void 
     }
   }
   writeCacheStore({ entries: next });
+}
+
+/**
+ * Replace already-cached entries for `hash` with fresher meta. A library generation can capture
+ * meta from just before a rescan finished, and would otherwise keep it until the next sync.
+ */
+export function refreshCachedPackageMeta(hash: string, meta: PackageMeta): void {
+  const normalized = normalizeHash(hash);
+  if (!normalized) {
+    return;
+  }
+  const suffix = `::${normalized}`;
+  const next = JSON.stringify(meta);
+  const store = readCacheStore();
+  let changed = false;
+  for (const [key, value] of Object.entries(store.entries)) {
+    if (key.endsWith(suffix) && JSON.stringify(value) !== next) {
+      store.entries[key] = meta;
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeCacheStore(store);
+  }
 }
 
 export async function fetchPackageMeta(

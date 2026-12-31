@@ -24,8 +24,14 @@ describe('withDocumentRenderEpoch', () => {
     expect(result.searchParams.get('r')).toBe(DOCUMENT_RENDER_EPOCH);
   });
 
-  it('leaves assets, user JSON, and non-gateway URLs unchanged', () => {
+  it('appends a per-document render version to the epoch', () => {
+    expect(withDocumentRenderEpoch(`${GATEWAY}/documents/ab/cd/abcd/pages/page1.page`, 'v1'))
+      .toBe(`${GATEWAY}/documents/ab/cd/abcd/pages/page1.page?r=${DOCUMENT_RENDER_EPOCH}.v1`);
+  });
+
+  it('leaves assets, package meta, user JSON, and non-gateway URLs unchanged', () => {
     for (const url of [
+      `${GATEWAY}/documents/ab/cd/${'abcd'.repeat(16)}/meta.json`,
       `${GATEWAY}/assets/images/ab/cd/abcd.png`,
       `${GATEWAY}/users/me@example.com/library.json`,
       'https://example.com/documents/ab/cd/abcd/pages/index.html',
